@@ -1,0 +1,14 @@
+{
+  "name": "iscope",
+  "owner": {
+    "name": "iScope"
+  },
+  "description": "Write, run and debug Autoscope .ajs analyzer scripts in USB Oscilloscope on Windows, and read .mwf recordings.",
+  "plugins": [
+    {
+      "name": "iscope",
+      "source": "./plugins/iscope",
+      "description": "Write, run and debug Autoscope .ajs analyzer scripts in USB Oscilloscope on Windows, and read .mwf recordings."
+    }
+  ]
+}

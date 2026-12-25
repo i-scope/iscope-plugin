@@ -1,0 +1,20 @@
+{
+  "name": "iscope",
+  "interface": {
+    "displayName": "iScope"
+  },
+  "plugins": [
+    {
+      "name": "iscope",
+      "source": {
+        "source": "local",
+        "path": "./plugins/iscope"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
