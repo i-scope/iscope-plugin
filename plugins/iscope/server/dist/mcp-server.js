@@ -12185,10 +12185,11 @@ var require_open_dialog = __commonJS({
     function oscilloscopeDidNotStartMessage(summary) {
       if (!summary || summary.count === 0)
         return "Oscilloscope did not respond.";
+      const later = "The script may start after it closes.";
       if (!summary.titles)
-        return "Oscilloscope did not start the script. A dialog is open.";
+        return `Oscilloscope did not start the script. A dialog is open. ${later}`;
       const noun = summary.count === 1 ? "A dialog is open" : "Dialogs are open";
-      return `Oscilloscope did not start the script. ${noun}: ${summary.titles}`;
+      return `Oscilloscope did not start the script. ${noun}: ${summary.titles}. ${later}`;
     }
   }
 });
@@ -30732,12 +30733,12 @@ var SERVER_INFO = {
   version: "0.6.0",
   title: "iScope Debugger"
 };
-var LAUNCH_MODAL_RECOVERY = "Call debug_disconnect if this server is not idle. Dismiss the open dialog with ui_modal_list and then ui_modal_dismiss or ui_modal_click. Call debug_launch again after the dialog is gone; the click does not resume the failed launch. debug_disconnect closes only the Oscilloscope this server launched. Do not taskkill Oscilloscope.exe or iScopeBridge.exe by image name.";
-var MODAL_LAUNCH_FAILURE = /modal dialog|executeFile failed|Q4F-FOCUS|DbgCtrl, hr=0x80004005|timeout for request 'executeFile'/i;
+var LAUNCH_MODAL_RECOVERY = "Call debug_disconnect if this server is not idle. Dismiss the open dialog with ui_modal_list and then ui_modal_dismiss or ui_modal_click. The click does not resume the failed launch, but Oscilloscope may already have the script and start it once the dialog is gone. Check ui_modal_list and the report first. Call debug_launch again only if the script did not start. debug_disconnect closes only the Oscilloscope this server launched. Do not taskkill Oscilloscope.exe or iScopeBridge.exe by image name.";
+var MODAL_LAUNCH_FAILURE = /modal dialog|did not start the script|executeFile failed|Q4F-FOCUS|DbgCtrl, hr=0x80004005|timeout for request 'executeFile'/i;
 function explainLaunchFailure(message) {
   const pinned = /\(pinned to pid (\d+):/.exec(message);
   if (pinned) {
-    const note = `Only pid ${pinned[1]} is involved; dialogs in other Oscilloscope windows do not matter. If that window shows a dialog, inspect it with ui_modal_list({ pid: ${pinned[1]} }) and dismiss it with ui_modal_dismiss / ui_modal_click (same pid). Call debug_disconnect before the next debug_launch. Do not taskkill Oscilloscope.exe or iScopeBridge.exe by image name.`;
+    const note = `Only pid ${pinned[1]} is involved; dialogs in other Oscilloscope windows do not matter. If that window shows a dialog, inspect it with ui_modal_list({ pid: ${pinned[1]} }) and dismiss it with ui_modal_dismiss / ui_modal_click (same pid). A dialog with signature configure belongs to a script that is already running: answer it and do not launch it again. Call debug_disconnect before the next debug_launch. Do not taskkill Oscilloscope.exe or iScopeBridge.exe by image name.`;
     return message.includes(note) ? message : `${message} ${note}`;
   }
   if (!MODAL_LAUNCH_FAILURE.test(message)) return message;
@@ -33812,7 +33813,7 @@ var registerLifecycleTools = (server, { sessions, bridge, hosts }) => {
     "debug_launch",
     {
       title: "Launch debug session",
-      description: "Start `program` under Oscilloscope and return the first state. paused means the script halted. running means it is still going after 1.5 s \u2014 call the tool named in next (debug_wait). Pass the same session on later calls when several windows are open. If a modal makes launch fail, the dialog stays open: debug_disconnect, dismiss it with ui_modal_*, then launch again. Do not close processes by image name.",
+      description: "Start `program` under Oscilloscope and return the first state. paused means the script halted. running means it is still going after 1.5 s \u2014 call the tool named in next (debug_wait). Pass the same session on later calls when several windows are open. If a modal makes launch fail, the dialog stays open: debug_disconnect, dismiss it with ui_modal_*, then launch again only if the script did not start. Do not close processes by image name.",
       inputSchema: launchInput,
       outputSchema: {
         session: external_exports.string(),
@@ -34778,7 +34779,7 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
     "ui_modal_click",
     {
       title: "Click a button in an Oscilloscope modal",
-      description: "Programmatically click a button (Win32 WM_COMMAND + BN_CLICKED). Standard controlIds: 1=IDOK, 2=IDCANCEL, 6=IDYES, 7=IDNO. Custom buttons in Host.Configure() forms have IDs reported by ui_modal_list. For a Host.Configure() form, controlId 1 is IDOK. The click submits whatever the dialog currently shows \u2014 call ui_modal_fill first when those values matter. Always call ui_modal_list first to learn current state and the right hwnd. Do not call this while debug_launch is still in flight. A modal during launch fails that launch, and a later click does not revive it: debug_disconnect, dismiss, then debug_launch again. Errors -32602 if hwnd belongs to a different process, is the main window, or the control is disabled. Never click Yes or OK (id 6 or 1) on a Save changes dialog unless the user explicitly asked to save the oscillogram: that writes the .mwf file. No is id 7.",
+      description: "Programmatically click a button (Win32 WM_COMMAND + BN_CLICKED). Standard controlIds: 1=IDOK, 2=IDCANCEL, 6=IDYES, 7=IDNO. Custom buttons in Host.Configure() forms have IDs reported by ui_modal_list. For a Host.Configure() form, controlId 1 is IDOK. The click submits whatever the dialog currently shows \u2014 call ui_modal_fill first when those values matter. Always call ui_modal_list first to learn current state and the right hwnd. Do not call this while debug_launch is still in flight. A modal during launch fails that launch, and a later click does not revive it: debug_disconnect, dismiss, then debug_launch again only if the script did not start. Errors -32602 if hwnd belongs to a different process, is the main window, or the control is disabled. Never click Yes or OK (id 6 or 1) on a Save changes dialog unless the user explicitly asked to save the oscillogram: that writes the .mwf file. No is id 7.",
       inputSchema: {
         hwnd: external_exports.string().describe('Dialog hwnd from ui_modal_list result (e.g. "0x007D185E").'),
         controlId: external_exports.number().int().describe("Button controlId (1=IDOK, 2=IDCANCEL, 6=IDYES, 7=IDNO, ...)."),

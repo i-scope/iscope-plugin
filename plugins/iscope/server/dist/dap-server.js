@@ -5210,9 +5210,10 @@ function openDialogSummary(modals) {
 }
 function oscilloscopeDidNotStartMessage(summary) {
   if (!summary || summary.count === 0) return "Oscilloscope did not respond.";
-  if (!summary.titles) return "Oscilloscope did not start the script. A dialog is open.";
+  const later = "The script may start after it closes.";
+  if (!summary.titles) return `Oscilloscope did not start the script. A dialog is open. ${later}`;
   const noun = summary.count === 1 ? "A dialog is open" : "Dialogs are open";
-  return `Oscilloscope did not start the script. ${noun}: ${summary.titles}`;
+  return `Oscilloscope did not start the script. ${noun}: ${summary.titles}. ${later}`;
 }
 
 // packages/dap-adapter/src/dap-session/blocked-dialog.ts

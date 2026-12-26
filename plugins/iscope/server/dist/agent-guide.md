@@ -70,7 +70,9 @@ For a known binary `.mwf` recording, use `osc_meta` directly for metadata, chann
 
 Never confirm a Save changes dialog (Yes or OK, control id 6 or 1), in any language. That writes the oscillogram. Leave it, or dismiss with No (id 7), unless the user asked to save that file. Do not put that dialog in `modalRules` with button 1 or 6.
 
-A modal during launch fails that launch. Dismissing it does not resume the failed `executeFile`. Call `debug_disconnect`, dismiss, then `debug_launch` again.
+A form the script opens itself, even as its first action, does not fail the launch. `debug_run` returns `running` with `modal`. Answer it with `ui_modal_fill` and `ui_modal_click`, or leave it to the user, then call `debug_wait`.
+
+A dialog that was open before the launch, or that Oscilloscope shows instead of starting the script, fails that launch. The click does not resume the failed launch, but Oscilloscope may already have the script and start it once the dialog is gone. Call `debug_disconnect`, close the dialog, and check `ui_modal_list` and the report. Call `debug_launch` again only if the script did not start. A dialog with `signature` `configure` belongs to a script that is already running: answer it and do not launch it again.
 
 <!-- topic:windows -->
 
