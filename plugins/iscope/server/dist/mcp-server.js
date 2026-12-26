@@ -30805,7 +30805,9 @@ var registerBreakpointTools = (server, { sessions }) => {
       annotations: {
         title: "Set breakpoints",
         idempotentHint: true,
-        destructiveHint: false
+        destructiveHint: false,
+        readOnlyHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -30858,7 +30860,7 @@ var registerExecutionTools = (server, { sessions }) => {
       description: "Resume the script. Returns the next paused state (breakpoint / step done / exception) or `terminated` if the script finishes. The response contains the new stack \u2014 no need to call debug_stack_trace separately when stopped on a breakpoint.",
       inputSchema: stepInput,
       outputSchema: { transition: transitionShape },
-      annotations: { title: "Continue", idempotentHint: false }
+      annotations: { title: "Continue", idempotentHint: false, readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     makeResume(
       sessions,
@@ -30873,7 +30875,7 @@ var registerExecutionTools = (server, { sessions }) => {
       description: "Step over: execute the current statement and pause on the next one in the SAME frame (do not descend into function calls).",
       inputSchema: stepInput,
       outputSchema: { transition: transitionShape },
-      annotations: { title: "Step over", idempotentHint: false }
+      annotations: { title: "Step over", idempotentHint: false, readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     makeResume(
       sessions,
@@ -30888,7 +30890,7 @@ var registerExecutionTools = (server, { sessions }) => {
       description: "Step into: execute the current statement and, if it calls a function, pause on the first statement of that function.",
       inputSchema: stepInput,
       outputSchema: { transition: transitionShape },
-      annotations: { title: "Step into", idempotentHint: false }
+      annotations: { title: "Step into", idempotentHint: false, readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     makeResume(
       sessions,
@@ -30903,7 +30905,7 @@ var registerExecutionTools = (server, { sessions }) => {
       description: "Step out: resume until the current frame returns, then pause in the caller.",
       inputSchema: stepInput,
       outputSchema: { transition: transitionShape },
-      annotations: { title: "Step out", idempotentHint: false }
+      annotations: { title: "Step out", idempotentHint: false, readOnlyHint: false, destructiveHint: true, openWorldHint: true }
     },
     makeResume(
       sessions,
@@ -31198,7 +31200,8 @@ var registerHostTypesTools = (server) => {
         title: "Read Host declarations",
         readOnlyHint: true,
         idempotentHint: true,
-        openWorldHint: true
+        openWorldHint: true,
+        destructiveHint: false
       }
     },
     async () => read()
@@ -31348,7 +31351,9 @@ var registerGuideTools = (server) => {
       annotations: {
         title: "Read the agent guide",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -31938,7 +31943,7 @@ var registerHostPluginTools = (server, drivers) => {
         window: external_exports.enum(["normal", "hidden"]).optional().describe("hidden puts this window on a private desktop. Default normal."),
         session: sessionArg
       },
-      annotations: { title: "Open a private Oscilloscope" }
+      annotations: { title: "Open a private Oscilloscope", readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async (args) => inOrder(args.session, async () => {
       try {
@@ -31966,7 +31971,7 @@ var registerHostPluginTools = (server, drivers) => {
         session: sessionArg,
         modulePath: external_exports.string().optional().describe("Full path of the plugin module to observe.")
       },
-      annotations: { title: "Close this plugin host" }
+      annotations: { title: "Close this plugin host", readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     async (args) => inOrder(args.session, async () => {
       try {
@@ -32000,7 +32005,7 @@ var registerHostPluginTools = (server, drivers) => {
         sampleRateHz: external_exports.number().optional().describe("Recorded on the result. The start panel cannot set it."),
         pixel: external_exports.boolean().optional().describe("Use the painted green-check click. Default false.")
       },
-      annotations: { title: "Start the emulator or the device" }
+      annotations: { title: "Start the emulator or the device", readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async (args) => inOrder(args.session, async () => {
       try {
@@ -32089,7 +32094,7 @@ var registerHostPluginTools = (server, drivers) => {
         session: sessionArg,
         modulePath: external_exports.string().optional().describe("Full path of the plugin module to observe.")
       },
-      annotations: { title: "Stop the device" }
+      annotations: { title: "Stop the device", readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     async (args) => inOrder(args.session, async () => {
       try {
@@ -32197,7 +32202,7 @@ var registerHostPluginTools = (server, drivers) => {
       title: "Read device and preset files",
       description: "Read LastMode.upc next to the exe and under LocalAppData, plus the last start this session requested. Does not send Start/stop. DevID is returned as stored; which value means the emulator is not confirmed. A visible dialog is included as text.",
       inputSchema: { session: sessionArg },
-      annotations: { title: "Read device and preset files", readOnlyHint: true }
+      annotations: { title: "Read device and preset files", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -32251,7 +32256,7 @@ var registerHostPluginTools = (server, drivers) => {
         session: sessionArg,
         action: external_exports.enum(["on", "off", "read"])
       },
-      annotations: { title: "Forced emulation mode" }
+      annotations: { title: "Forced emulation mode", readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -32287,7 +32292,7 @@ var registerHostPluginTools = (server, drivers) => {
       title: "List presets",
       description: "Read Presets next to this host's exe, in the order Load user preset shows. Captions follow the language file beside the exe.",
       inputSchema: { session: sessionArg },
-      annotations: { title: "List presets", readOnlyHint: true }
+      annotations: { title: "List presets", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -32308,7 +32313,7 @@ var registerHostPluginTools = (server, drivers) => {
         session: sessionArg,
         name: external_exports.string().describe("File stem, caption, or folder/name.")
       },
-      annotations: { title: "Load a preset" }
+      annotations: { title: "Load a preset", readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     async (args) => inOrder(args.session, async () => {
       try {
@@ -32369,7 +32374,7 @@ var registerHostPluginTools = (server, drivers) => {
       title: "List plugins",
       description: "DLLs under Plugins of this window, in FindFirstFile order. A folder contributes its first *.dll, or else its first *.pls, or else its first *.plc. caption is string resource 1 in the interface language, then 0x409 when that language has no string block. An empty string in a block that exists stays empty. commandBefore counts every DLL, including an empty caption. commandAfter counts captions the menu keeps. An empty caption has only commandBefore. A DLL past the sixteen commands the handler accepts has no number for that place. menuOpened is true once this window has erased an empty caption.",
       inputSchema: { session: sessionArg },
-      annotations: { title: "List plugins", readOnlyHint: true }
+      annotations: { title: "List plugins", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -32392,7 +32397,7 @@ var registerHostPluginTools = (server, drivers) => {
         requiresSignal: external_exports.boolean().optional().describe("Refuse to send the command unless a source is delivering data."),
         retryQuiet: external_exports.boolean().optional().describe("Repeat a quiet miss once. Defaults to true.")
       },
-      annotations: { title: "Load a plugin" }
+      annotations: { title: "Load a plugin", readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async (args) => inOrder(args.session, async () => {
       try {
@@ -32478,7 +32483,7 @@ var registerHostPluginTools = (server, drivers) => {
       title: "Confirm data reception",
       description: "Look for advancing acquisition on this plugin host. A start command or waiting for data alone does not confirm signal.",
       inputSchema: { session: sessionArg },
-      annotations: { readOnlyHint: true }
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -32499,7 +32504,7 @@ var registerHostPluginTools = (server, drivers) => {
         name: external_exports.string().optional().describe("Unique name or caption from plugin_list."),
         modulePath: external_exports.string().optional().describe("Full path from plugin_list or plugin_load.")
       },
-      annotations: { readOnlyHint: true }
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async (args) => inOrder(args.session, async () => {
       try {
@@ -32538,7 +32543,7 @@ var registerHostPluginTools = (server, drivers) => {
         name: external_exports.string().optional().describe("When set, only a DLL whose path contains this name."),
         mode: external_exports.enum(["print", "screen"]).optional().describe("print forces a redraw via PrintWindow. screen is BitBlt from the window DC.")
       },
-      annotations: { title: "Plugin module and panel", readOnlyHint: true }
+      annotations: { title: "Plugin module and panel", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -32593,7 +32598,7 @@ var registerHostPluginTools = (server, drivers) => {
         controlId: external_exports.number().int().positive().optional().describe("A control on the dialog to picture."),
         mode: external_exports.enum(["print", "screen"]).optional().describe("print forces a redraw via PrintWindow. screen is BitBlt from the window DC.")
       },
-      annotations: { title: "Plugin panel picture", readOnlyHint: true }
+      annotations: { title: "Plugin panel picture", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -32645,7 +32650,7 @@ var registerHostPluginTools = (server, drivers) => {
         maxChars: external_exports.number().int().positive().optional().describe("Characters kept from one item. Default 2048."),
         panel: external_exports.string().optional().describe("List this hwnd instead of the frame dialogs.")
       },
-      annotations: { title: "Plugin panel controls", readOnlyHint: true }
+      annotations: { title: "Plugin panel controls", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -32675,7 +32680,7 @@ var registerHostPluginTools = (server, drivers) => {
         checked: external_exports.number().int().min(0).max(2).optional().describe("0 unchecked, 1 checked, 2 indeterminate. Required for mode set."),
         watchId: external_exports.number().int().positive().optional().describe("Dialog id whose text is returned after the action.")
       },
-      annotations: { title: "Click a plugin panel button", readOnlyHint: false }
+      annotations: { title: "Click a plugin panel button", readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -32709,7 +32714,7 @@ var registerHostPluginTools = (server, drivers) => {
         notify: external_exports.enum(["selchange", "selendok", "both"]).optional().describe("Default selchange."),
         watchId: external_exports.number().int().positive().optional().describe("Dialog id whose text is returned after the action.")
       },
-      annotations: { title: "Select a plugin panel combo item", readOnlyHint: false }
+      annotations: { title: "Select a plugin panel combo item", readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -32747,7 +32752,7 @@ var registerHostPluginTools = (server, drivers) => {
         notify: external_exports.enum(["change", "killfocus", "both"]).optional().describe("Default change."),
         watchId: external_exports.number().int().positive().optional()
       },
-      annotations: { title: "Set plugin panel edit text", readOnlyHint: false }
+      annotations: { title: "Set plugin panel edit text", readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -32779,7 +32784,7 @@ var registerHostPluginTools = (server, drivers) => {
         ids: external_exports.array(external_exports.number().int().positive()).optional().describe("Read each of these dialog ids."),
         includeUnnamed: external_exports.boolean().optional()
       },
-      annotations: { title: "Read plugin panel controls", readOnlyHint: true }
+      annotations: { title: "Read plugin panel controls", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -32812,7 +32817,7 @@ var registerHostPluginTools = (server, drivers) => {
         value: external_exports.number().int().describe("Position, page index, or 0, 1, or 2 for a check."),
         watchId: external_exports.number().int().positive().optional()
       },
-      annotations: { title: "Set a plugin panel value", readOnlyHint: false }
+      annotations: { title: "Set a plugin panel value", readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -32856,7 +32861,7 @@ var registerHostPluginTools = (server, drivers) => {
         error: external_exports.string().optional(),
         crash: external_exports.unknown().nullable().optional()
       },
-      annotations: { title: "Confirm the start panel" }
+      annotations: { title: "Confirm the start panel", readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -32941,7 +32946,7 @@ var registerHostPluginTools = (server, drivers) => {
           dumpPath: external_exports.string().optional()
         }).nullable()
       },
-      annotations: { title: "Read the host window", readOnlyHint: true }
+      annotations: { title: "Read the host window", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -33016,7 +33021,7 @@ var registerHostPluginTools = (server, drivers) => {
         }).nullable(),
         armed: external_exports.boolean().optional()
       },
-      annotations: { title: "Crash report for this host" }
+      annotations: { title: "Crash report for this host", readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -33071,7 +33076,7 @@ var registerHostPluginTools = (server, drivers) => {
         state: external_exports.string().optional(),
         crash: external_exports.unknown().nullable().optional()
       },
-      annotations: { title: "Wait for the device" }
+      annotations: { title: "Wait for the device", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -33163,7 +33168,7 @@ var registerHostPluginTools = (server, drivers) => {
         session: sessionArg,
         since: external_exports.number().int().optional().describe("Return lines at or after this index. Use next from the previous result.")
       },
-      annotations: { title: "Read OutputDebugString", readOnlyHint: true }
+      annotations: { title: "Read OutputDebugString", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     },
     async (args) => {
       try {
@@ -33291,7 +33296,9 @@ var registerInspectionTools = (server, { sessions }) => {
       annotations: {
         title: "Get call stack",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -33330,7 +33337,9 @@ var registerInspectionTools = (server, { sessions }) => {
       annotations: {
         title: "Get scopes for a frame",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -33364,7 +33373,9 @@ var registerInspectionTools = (server, { sessions }) => {
       annotations: {
         title: "Get variables",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -33406,7 +33417,9 @@ var registerInspectionTools = (server, { sessions }) => {
       },
       annotations: {
         title: "Evaluate expression",
-        readOnlyHint: true
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: true
       }
     },
     async (args) => {
@@ -33574,7 +33587,9 @@ var registerOscFindTools = (server) => {
       annotations: {
         title: "Find an oscillogram",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -33696,7 +33711,9 @@ var registerOscMetaTools = (server) => {
       annotations: {
         title: "Read oscillogram metadata",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -33815,7 +33832,8 @@ var registerLifecycleTools = (server, { sessions, bridge, hosts }) => {
         idempotentHint: false,
         openWorldHint: true,
         // spawns processes, touches FS
-        destructiveHint: false
+        destructiveHint: true,
+        readOnlyHint: false
       }
     },
     async (args) => {
@@ -33883,7 +33901,9 @@ var registerLifecycleTools = (server, { sessions, bridge, hosts }) => {
       annotations: {
         title: "Disconnect debug session",
         idempotentHint: true,
-        destructiveHint: false
+        destructiveHint: true,
+        readOnlyHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -33934,7 +33954,9 @@ var registerLifecycleTools = (server, { sessions, bridge, hosts }) => {
       annotations: {
         title: "List debug sessions",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async () => {
@@ -33965,7 +33987,9 @@ var registerLifecycleTools = (server, { sessions, bridge, hosts }) => {
       annotations: {
         title: "Inspect current debug state",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -34030,7 +34054,9 @@ var registerAbiCheckTools = (server, { bridge }) => {
       annotations: {
         title: "Check iScopeBridge wire ABI",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -34090,7 +34116,9 @@ var registerPreflightTools = (server, { bridge }) => {
       annotations: {
         title: "Check iScope debug prerequisites",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async () => {
@@ -34145,7 +34173,9 @@ var registerRunTools = (server, { sessions, bridge }) => {
       annotations: {
         title: "Run a script and wait",
         idempotentHint: false,
-        openWorldHint: true
+        openWorldHint: true,
+        readOnlyHint: false,
+        destructiveHint: true
       }
     },
     async (args) => {
@@ -34252,7 +34282,9 @@ var registerSnapshotTools = (server, { sessions }) => {
       annotations: {
         title: "Snapshot full debug state",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -34368,7 +34400,9 @@ var registerSourceMapTools = (server, _drivers) => {
       annotations: {
         title: "Resolve source position",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -34509,7 +34543,9 @@ var registerSyncTools = (server, { sessions, bridge }) => {
       annotations: {
         title: "Wait until the script pauses or finishes",
         idempotentHint: true,
-        readOnlyHint: true
+        readOnlyHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -34562,7 +34598,9 @@ var registerSyncTools = (server, { sessions, bridge }) => {
       annotations: {
         title: "Read buffered output",
         idempotentHint: true,
-        readOnlyHint: true
+        readOnlyHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -34722,7 +34760,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       annotations: {
         title: "List Oscilloscope modal dialogs",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -34751,7 +34791,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       },
       annotations: {
         title: "Click a button in an Oscilloscope modal",
-        destructiveHint: true
+        destructiveHint: true,
+        readOnlyHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -34786,7 +34828,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       },
       annotations: {
         title: "Fill an Edit or ComboBox in an Oscilloscope modal",
-        destructiveHint: true
+        destructiveHint: true,
+        readOnlyHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -34820,7 +34864,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       },
       annotations: {
         title: "Screenshot an Oscilloscope window",
-        readOnlyHint: true
+        readOnlyHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -34856,7 +34902,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       },
       annotations: {
         title: "Set the waveform selection",
-        destructiveHint: true
+        destructiveHint: true,
+        readOnlyHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -34894,7 +34942,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       annotations: {
         title: "Read the waveform selection",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -34932,7 +34982,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       annotations: {
         title: "Read live bookmarks",
         readOnlyHint: true,
-        idempotentHint: true
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -34958,7 +35010,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       },
       annotations: {
         title: "Remove one live bookmark",
-        destructiveHint: true
+        destructiveHint: true,
+        readOnlyHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -34983,7 +35037,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       },
       annotations: {
         title: "Remove every live bookmark",
-        destructiveHint: true
+        destructiveHint: true,
+        readOnlyHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -35009,7 +35065,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       outputSchema: modalDismissShape,
       annotations: {
         title: "Dismiss an Oscilloscope modal",
-        destructiveHint: true
+        destructiveHint: true,
+        readOnlyHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -35044,7 +35102,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       },
       annotations: {
         title: "Abort the running script from the Analysis menu",
-        destructiveHint: true
+        destructiveHint: true,
+        readOnlyHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -35080,7 +35140,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       },
       annotations: {
         title: "Show the Report page",
-        destructiveHint: false
+        destructiveHint: false,
+        readOnlyHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -35115,7 +35177,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       },
       annotations: {
         title: "Show a report tab",
-        destructiveHint: false
+        destructiveHint: false,
+        readOnlyHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -35149,7 +35213,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       },
       annotations: {
         title: "Move the waveform view",
-        destructiveHint: false
+        destructiveHint: false,
+        readOnlyHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -35187,7 +35253,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       },
       annotations: {
         title: "Read graphic report points",
-        destructiveHint: false
+        destructiveHint: false,
+        readOnlyHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
@@ -35239,7 +35307,9 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
       },
       annotations: {
         title: "Open an analyzer panel from the Analysis menu",
-        destructiveHint: false
+        destructiveHint: false,
+        readOnlyHint: false,
+        openWorldHint: false
       }
     },
     async (args) => {
