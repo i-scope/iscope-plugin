@@ -52,7 +52,7 @@ var require_preflight = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.OSC_PATCH_PLUGIN_FONTS = exports2.OSC_PATCH_TOUCH_DRAG = exports2.OSC_PATCH_BREAKPOINT_CONTEXT = exports2.OSC_PATCH_SETTINGS_KEYS = exports2.OSC_PATCH_PRESET_RATE = exports2.OSC_PATCH_SAVE_ALL = exports2.OSC_PATCH_CLOSE_SCRIPT = exports2.OSC_PATCH_USER_SENSORS_AUTO_ACTIVATE = exports2.OSC_PATCH_USER_SENSORS_VALIDATE = exports2.OSC_PATCH_USER_SENSORS_EMPTY_INI = exports2.OSC_PATCH_DEVICE_START = exports2.OSC_PATCH_RECENT_REOPEN = exports2.OSC_PATCH_STORAGE_LOC = exports2.OSC_PATCH_BOOKMARKS = exports2.OSC_PATCH_ANTITAMPER = exports2.OSC_PATCH_MEASURE_PANEL = exports2.OSC_PATCH_TOOLBAR_SHEET = exports2.OSC_PATCH_HELPER_PANEL = exports2.OSC_PATCH_REPORT_FONT = exports2.OSC_PATCH_RECORD_NAME = exports2.OSC_PATCH_CHANNEL_CHORD = exports2.OSC_PATCH_TOOLTIP_SHADOW = exports2.OSC_PATCH_NOTATION_BROWSER = exports2.OSC_PATCH_WAVEFORM_RUN = exports2.OSC_PATCH_ATTACHED_MISS = exports2.OSC_PATCH_REPORT_CLICK = exports2.OSC_PATCH_REPORT_MENU = exports2.OSC_PATCH_REPORT_COPY = exports2.OSC_PATCH_FILE_VAR_COLUMNS = exports2.OSC_PATCH_FILE_VARIABLES = exports2.OSC_PATCH_MWF_COMPRESS = exports2.OSC_PATCH_PLUGIN_LOAD = exports2.OSC_PATCH_SCRIPT_PANEL = exports2.OSC_PATCH_AVERAGE = exports2.OSC_PATCH_SELECTION = exports2.OSC_PATCH_WAVEFORM_FIRST = exports2.OSC_PATCH_SCRIPT_NAME = exports2.OSC_PATCH_REPORTOUT_EMPTY = exports2.OSC_PATCH_FILE_SHARE = exports2.OSC_PATCH_SCRIPT_ERROR = exports2.OSC_PATCH_ASC_AJS = exports2.OSC_PATCH_PROGRESS = exports2.OSC_PATCH_SAVEAS = exports2.OSC_PATCH_HOST_TRACE = exports2.OSC_PATCH_REPORTOUT = exports2.OSC_PATCH_EXECSCRIPT = exports2.OSC_PATCH_Q5 = exports2.SCOPE_APP_DBG_CTRL_CLSID = exports2.MDM_CLSID = exports2.PREFLIGHT_CHECK = void 0;
-    exports2.OSC_PATCH_PLUGIN_START = exports2.OSC_PATCH_LIVE_BUFFERS = void 0;
+    exports2.OSC_PATCH_SCRIPT_STOP = exports2.OSC_PATCH_TRACE_HOLD = exports2.OSC_PATCH_PLUGIN_START = exports2.OSC_PATCH_LIVE_BUFFERS = void 0;
     exports2.PREFLIGHT_CHECK = "preflight/check";
     exports2.MDM_CLSID = "{0BFCC060-8C1D-11D0-ACCD-00AA0060275C}";
     exports2.SCOPE_APP_DBG_CTRL_CLSID = "{176ED004-4A4D-439F-BDEC-5A78CC5BFC7B}";
@@ -105,6 +105,8 @@ var require_preflight = __commonJS({
     exports2.OSC_PATCH_PLUGIN_FONTS = 262144;
     exports2.OSC_PATCH_LIVE_BUFFERS = 524288;
     exports2.OSC_PATCH_PLUGIN_START = 1048576;
+    exports2.OSC_PATCH_TRACE_HOLD = 2097152;
+    exports2.OSC_PATCH_SCRIPT_STOP = 4194304;
   }
 });
 
@@ -320,6 +322,8 @@ var require_bridge = __commonJS({
         this.proc = null;
         this.nextId = 1;
         this.pending = /* @__PURE__ */ new Map();
+        this.exitError = null;
+        this.shutdownSent = false;
         this.rxBuffer = Buffer.alloc(0);
         this.timeoutMs = opts.requestTimeoutMs ?? 1e4;
         this.abiPolicy = opts.abiPolicy ?? "strict";
@@ -355,17 +359,21 @@ var require_bridge = __commonJS({
           const desk = `iscope${process.pid}x${Date.now().toString(36)}`;
           serveArgs.push("--desktop", desk);
         }
+        this.exitError = null;
+        this.shutdownSent = false;
         this.proc = (0, node_child_process_1.spawn)(helperPath, serveArgs, {
           stdio: ["pipe", "pipe", "pipe"],
           windowsHide: true
         });
+        this.proc.stdin.on("error", (err) => this.emit("rpc-error", err));
         this.proc.stdout.on("data", (chunk) => this.onStdout(chunk));
         this.proc.stderr.on("data", (chunk) => {
           this.opts.onStderr?.(chunk.toString("utf8"));
         });
         this.proc.on("exit", (code) => {
+          this.exitError = new Error(`helper exited with code ${code}`);
           this.emit("exit", code);
-          this.failAllPending(new Error(`helper exited with code ${code}`));
+          this.failAllPending(this.exitError);
         });
         this.proc.on("error", (err) => {
           this.emit("rpc-error", err);
@@ -374,9 +382,13 @@ var require_bridge = __commonJS({
       async stop() {
         if (!this.proc)
           return;
-        try {
-          await this.shutdown();
-        } catch {
+        if (this.shutdownSent) {
+          await this.waitForExit(2e3);
+        } else {
+          try {
+            await this.shutdown();
+          } catch {
+          }
         }
         if (this.proc && !this.proc.killed) {
           try {
@@ -450,6 +462,7 @@ var require_bridge = __commonJS({
         return result;
       }
       shutdown(args = {}) {
+        this.shutdownSent = true;
         return this.request("shutdown", args);
       }
       getStatus() {
@@ -654,6 +667,8 @@ var require_bridge = __commonJS({
         if (!this.proc || this.proc.killed) {
           return Promise.reject(new Error("bridge not started"));
         }
+        if (this.exitError)
+          return Promise.reject(this.exitError);
         const id = this.nextId++;
         const msg = { jsonrpc: "2.0", id, method, params };
         const body = Buffer.from(JSON.stringify(msg), "utf8");
@@ -669,6 +684,20 @@ var require_bridge = __commonJS({
             reject(new Error(`timeout for request '${method}' (id=${id}, after ${effectiveTimeoutMs}ms)`));
           }, effectiveTimeoutMs);
           this.pending.set(id, { resolve: resolve4, reject, timer, method });
+        });
+      }
+      waitForExit(ms) {
+        const proc = this.proc;
+        if (!proc || this.exitError)
+          return Promise.resolve();
+        return new Promise((done) => {
+          const finish = () => {
+            clearTimeout(timer);
+            proc.off("exit", finish);
+            done();
+          };
+          const timer = setTimeout(finish, ms);
+          proc.on("exit", finish);
         });
       }
       failAllPending(err) {
@@ -5216,6 +5245,23 @@ function oscilloscopeDidNotStartMessage(summary) {
   return `Oscilloscope did not start the script. ${noun}: ${summary.titles}. ${later}`;
 }
 
+// packages/dap-adapter/src/dap-session/previous-script.ts
+var import_com_protocol_types = __toESM(require_src());
+var PREVIOUS_SCRIPT_WAIT_MS = 5e3;
+var POLL_MS = 100;
+async function previousScriptEnded(getStatus, waitMs = PREVIOUS_SCRIPT_WAIT_MS) {
+  for (const end = Date.now() + waitMs; ; ) {
+    const { status } = await getStatus();
+    if (status !== import_com_protocol_types.GSTID_IN_EXECUTION && status !== import_com_protocol_types.GSTID_IN_DEBUG) return true;
+    if (Date.now() >= end) return false;
+    await new Promise((r) => setTimeout(r, POLL_MS));
+  }
+}
+function previousScriptRunningMessage(dialogs) {
+  const waits = dialogs && dialogs.count > 0 ? ` It waits for an answer${dialogs.titles ? `: ${dialogs.titles}` : " in a dialog"}.` : "";
+  return `Oscilloscope is still running another script, so this one was not sent.${waits} Let that script finish or stop it in Oscilloscope, then start this one again.`;
+}
+
 // packages/dap-adapter/src/dap-session/blocked-dialog.ts
 var SIGNATURES = /* @__PURE__ */ new Set(["configure", "diagnostic", "unknown"]);
 function blockedDialogFromAttention(e) {
@@ -5305,7 +5351,7 @@ function resolveAjsProgram(program) {
 }
 
 // packages/dap-adapter/src/dap-session/adapter.ts
-var import_com_protocol_types = __toESM(require_src());
+var import_com_protocol_types2 = __toESM(require_src());
 var ISCOPE_TRACE_CATEGORY = "iScopeTrace";
 function isScriptDebuggerInstalled() {
   if (process.platform !== "win32") return true;
@@ -5400,7 +5446,7 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
     this.ownsNewInstance = false;
     /** Process this session's helper is bound to. `ui/panelOpen`,
      *  `ui/reportShow`, `ui/reportTab`, `ui/viewScroll`, `ui/graphData`,
-     *  `ui/screenshot` and `ui/modalList` run on that helper, so a hidden
+     *  `ui/screenshot` and `ui/modal*` run on that helper, so a hidden
      *  desktop sees its own file dialog, the Report page, its tabs, the
      *  waveform keys, the coordinate file, the PNG, and its dialogs. */
     this.oscPid = 0;
@@ -5809,6 +5855,12 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
         clsid: init.clsid ?? "canonical"
       };
       this.sendEvent(new import_debugadapter.Event(ISCOPE_SESSION_EVENT, sessionBody));
+      const canRun = init.weLaunched || await previousScriptEnded(() => br.getStatus()).catch(() => true);
+      if (!canRun) {
+        const dialogs = await this.readOpenDialog(helperPath, init.pid);
+        this.failLaunch(response, previousScriptRunningMessage(dialogs));
+        return;
+      }
       const openFileBefore = openFileExplicit ?? (!!mwfFromArg || init.weLaunched && !!mwf);
       if (openFileBefore) {
         if (!mwf) {
@@ -6068,11 +6120,11 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
       `[BREAK] line=${e.line} col=${e.col} reason=${e.reason} cntxtId=${e.cntxtId} srcStart=${e.srcStart} srcLength=${e.srcLength} frames=${e.frames?.length ?? 0}` + (e.errorInfo ? ` errorInfo=${JSON.stringify(e.errorInfo)}` : "") + `
 `
     );
-    if (e.reason === import_com_protocol_types.BRKREASON_DEBUGGER_HALT) {
+    if (e.reason === import_com_protocol_types2.BRKREASON_DEBUGGER_HALT) {
       void this.applyPendingBreakpointsAndResume(e.line);
       return;
     }
-    if (e.reason === import_com_protocol_types.BRKREASON_ERROR) {
+    if (e.reason === import_com_protocol_types2.BRKREASON_ERROR) {
       const text = (e.errorInfo ?? "").trim() || "<no error text from engine>";
       this.lastExceptionInfo = { line: e.line, column: e.col, text };
       this.sendEvent(new import_debugadapter.OutputEvent(
@@ -6084,8 +6136,8 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
       this.sendEvent(ev);
       return;
     }
-    const reason = e.reason === import_com_protocol_types.BRKREASON_BREAKPOINT ? "breakpoint" : "step";
-    if (e.reason === import_com_protocol_types.BRKREASON_BREAKPOINT) {
+    const reason = e.reason === import_com_protocol_types2.BRKREASON_BREAKPOINT ? "breakpoint" : "step";
+    if (e.reason === import_com_protocol_types2.BRKREASON_BREAKPOINT) {
       const logTemplate = this.findLogMessageForAjsLine(e.line);
       if (logTemplate !== void 0) {
         void this.emitLogPointAndResume(logTemplate, e);
@@ -6101,7 +6153,7 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
 `
         );
         if (!met) {
-          this.bridge?.resumeExec({ action: import_com_protocol_types.STEPACT_RUN }).catch((err) => {
+          this.bridge?.resumeExec({ action: import_com_protocol_types2.STEPACT_RUN }).catch((err) => {
             this.outputDebug(`[HIT-BP auto-resume failed] ${this.errMsg(err)}
 `);
           });
@@ -6116,7 +6168,7 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
     }
     this.sendStoppedForDebugReason(
       reason,
-      e.reason === import_com_protocol_types.BRKREASON_BREAKPOINT ? e.line : void 0
+      e.reason === import_com_protocol_types2.BRKREASON_BREAKPOINT ? e.line : void 0
     );
   }
   // ---- Q4c fix: install user BPs at startup halt, then auto-resume ------
@@ -6197,7 +6249,7 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
     this.outputDebug(`-- startup halt, auto-resuming via STEPACT_RUN
 `);
     try {
-      await bridge.resumeExec({ action: import_com_protocol_types.STEPACT_RUN });
+      await bridge.resumeExec({ action: import_com_protocol_types2.STEPACT_RUN });
     } catch (err) {
       this.outputDebug(`[auto-resume failed] ${this.errMsg(err)}
 `);
@@ -6749,7 +6801,7 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
     const contextId = frame?.cntxtId ?? 1;
     try {
       const result = await this.bridge.getStackContent({
-        req: (0, import_iscope_bridge_client.packEvalReqData)({ contextId, typeId: import_com_protocol_types.RTID_PARCE_EXPRESSIONS }),
+        req: (0, import_iscope_bridge_client.packEvalReqData)({ contextId, typeId: import_com_protocol_types2.RTID_PARCE_EXPRESSIONS }),
         list: expression
       });
       const words = (0, import_iscope_bridge_client.decodeVlstBase64)(result.rawBase64);
@@ -6793,7 +6845,7 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
     }
     try {
       const result = await this.bridge.getStackContent({
-        req: (0, import_iscope_bridge_client.packEvalReqData)({ contextId: handle.contextId, typeId: import_com_protocol_types.RTID_PARCE_EXPRESSIONS }),
+        req: (0, import_iscope_bridge_client.packEvalReqData)({ contextId: handle.contextId, typeId: import_com_protocol_types2.RTID_PARCE_EXPRESSIONS }),
         list: expression
       });
       const words = (0, import_iscope_bridge_client.decodeVlstBase64)(result.rawBase64);
@@ -6818,7 +6870,7 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
     if (!this.bridge) return [];
     try {
       const result = await this.bridge.getStackContent({
-        req: (0, import_iscope_bridge_client.packEvalReqData)({ contextId, typeId: import_com_protocol_types.RTID_LOCAL_VAR_SCOPE }),
+        req: (0, import_iscope_bridge_client.packEvalReqData)({ contextId, typeId: import_com_protocol_types2.RTID_LOCAL_VAR_SCOPE }),
         list: ""
       });
       if (result.rawByteLen === 0) {
@@ -6893,20 +6945,20 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
   // ---- step / continue (D-3) --------------------------------------------
   continueRequest(response, _args) {
     this.resumeWith(
-      import_com_protocol_types.STEPACT_RUN,
+      import_com_protocol_types2.STEPACT_RUN,
       response,
       /*allThreadsContinued*/
       true
     );
   }
   nextRequest(response, _args) {
-    this.resumeWith(import_com_protocol_types.STEPACT_STEP_OVER, response, true);
+    this.resumeWith(import_com_protocol_types2.STEPACT_STEP_OVER, response, true);
   }
   stepInRequest(response, _args) {
-    this.resumeWith(import_com_protocol_types.STEPACT_STEP_INTO, response, true);
+    this.resumeWith(import_com_protocol_types2.STEPACT_STEP_INTO, response, true);
   }
   stepOutRequest(response, _args) {
-    this.resumeWith(import_com_protocol_types.STEPACT_STEP_OUT, response, true);
+    this.resumeWith(import_com_protocol_types2.STEPACT_STEP_OUT, response, true);
   }
   /**
    * Shared body for continue/next/stepIn/stepOut. Acknowledges the
@@ -6942,7 +6994,7 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
     if (!this.bridge) return true;
     try {
       const result = await this.bridge.getStackContent({
-        req: (0, import_iscope_bridge_client.packEvalReqData)({ contextId, typeId: import_com_protocol_types.RTID_PARCE_EXPRESSIONS }),
+        req: (0, import_iscope_bridge_client.packEvalReqData)({ contextId, typeId: import_com_protocol_types2.RTID_PARCE_EXPRESSIONS }),
         list: expr
       });
       const words = (0, import_iscope_bridge_client.decodeVlstBase64)(result.rawBase64);
@@ -6969,7 +7021,7 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
         `[COND-BP line=${e.line}] "${condition}" \u2192 false, auto-resume
 `
       );
-      this.bridge?.resumeExec({ action: import_com_protocol_types.STEPACT_RUN }).catch((err) => {
+      this.bridge?.resumeExec({ action: import_com_protocol_types2.STEPACT_RUN }).catch((err) => {
         this.outputDebug(`[COND-BP auto-resume failed] ${this.errMsg(err)}
 `);
       });
@@ -7012,7 +7064,7 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
       }
       try {
         const result = await this.bridge.getStackContent({
-          req: (0, import_iscope_bridge_client.packEvalReqData)({ contextId, typeId: import_com_protocol_types.RTID_PARCE_EXPRESSIONS }),
+          req: (0, import_iscope_bridge_client.packEvalReqData)({ contextId, typeId: import_com_protocol_types2.RTID_PARCE_EXPRESSIONS }),
           list: expr
         });
         const words = (0, import_iscope_bridge_client.decodeVlstBase64)(result.rawBase64);
@@ -7028,7 +7080,7 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
     );
     this.sendEvent(new import_debugadapter.OutputEvent(`[LOG line=${e.line}] ${message}
 `, "console"));
-    this.bridge?.resumeExec({ action: import_com_protocol_types.STEPACT_RUN }).catch((err) => {
+    this.bridge?.resumeExec({ action: import_com_protocol_types2.STEPACT_RUN }).catch((err) => {
       this.outputDebug(`[LOG-BP auto-resume failed] ${this.errMsg(err)}
 `);
     });
@@ -7342,6 +7394,10 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
       void this.handleModalList(response);
       return;
     }
+    if (command === "ui/modalClick" || command === "ui/modalFill" || command === "ui/modalDismiss") {
+      void this.handleModalAction(command, response, args);
+      return;
+    }
     super.customRequest(command, response, args, request);
   }
   async handleSetSelection(response, args) {
@@ -7476,6 +7532,25 @@ var AjsDebugSession = class extends import_debugadapter.LoggingDebugSession {
       this.sendResponse(response);
     } catch (e) {
       this.sendErrorResponse(response, 1001, `ui/modalList failed: ${this.errMsg(e)}`);
+    }
+  }
+  /** The helper checks the arguments and the window. `pid` is always
+   *  this session's process, whatever the request says. */
+  async handleModalAction(command, response, args) {
+    if (!this.bridge || !this.oscWeLaunched || this.oscPid <= 0) {
+      this.sendErrorResponse(
+        response,
+        1001,
+        `${command} requires the Oscilloscope this session launched`
+      );
+      return;
+    }
+    const target = { ...args, pid: this.oscPid };
+    try {
+      response.body = command === "ui/modalClick" ? await this.bridge.uiModalClick(target) : command === "ui/modalFill" ? await this.bridge.uiModalFill(target) : await this.bridge.uiModalDismiss(target);
+      this.sendResponse(response);
+    } catch (e) {
+      this.sendErrorResponse(response, 1001, `${command} failed: ${this.errMsg(e)}`);
     }
   }
   async handleScreenshot(response, args) {

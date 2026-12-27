@@ -6912,7 +6912,7 @@ var require_preflight = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.OSC_PATCH_PLUGIN_FONTS = exports2.OSC_PATCH_TOUCH_DRAG = exports2.OSC_PATCH_BREAKPOINT_CONTEXT = exports2.OSC_PATCH_SETTINGS_KEYS = exports2.OSC_PATCH_PRESET_RATE = exports2.OSC_PATCH_SAVE_ALL = exports2.OSC_PATCH_CLOSE_SCRIPT = exports2.OSC_PATCH_USER_SENSORS_AUTO_ACTIVATE = exports2.OSC_PATCH_USER_SENSORS_VALIDATE = exports2.OSC_PATCH_USER_SENSORS_EMPTY_INI = exports2.OSC_PATCH_DEVICE_START = exports2.OSC_PATCH_RECENT_REOPEN = exports2.OSC_PATCH_STORAGE_LOC = exports2.OSC_PATCH_BOOKMARKS = exports2.OSC_PATCH_ANTITAMPER = exports2.OSC_PATCH_MEASURE_PANEL = exports2.OSC_PATCH_TOOLBAR_SHEET = exports2.OSC_PATCH_HELPER_PANEL = exports2.OSC_PATCH_REPORT_FONT = exports2.OSC_PATCH_RECORD_NAME = exports2.OSC_PATCH_CHANNEL_CHORD = exports2.OSC_PATCH_TOOLTIP_SHADOW = exports2.OSC_PATCH_NOTATION_BROWSER = exports2.OSC_PATCH_WAVEFORM_RUN = exports2.OSC_PATCH_ATTACHED_MISS = exports2.OSC_PATCH_REPORT_CLICK = exports2.OSC_PATCH_REPORT_MENU = exports2.OSC_PATCH_REPORT_COPY = exports2.OSC_PATCH_FILE_VAR_COLUMNS = exports2.OSC_PATCH_FILE_VARIABLES = exports2.OSC_PATCH_MWF_COMPRESS = exports2.OSC_PATCH_PLUGIN_LOAD = exports2.OSC_PATCH_SCRIPT_PANEL = exports2.OSC_PATCH_AVERAGE = exports2.OSC_PATCH_SELECTION = exports2.OSC_PATCH_WAVEFORM_FIRST = exports2.OSC_PATCH_SCRIPT_NAME = exports2.OSC_PATCH_REPORTOUT_EMPTY = exports2.OSC_PATCH_FILE_SHARE = exports2.OSC_PATCH_SCRIPT_ERROR = exports2.OSC_PATCH_ASC_AJS = exports2.OSC_PATCH_PROGRESS = exports2.OSC_PATCH_SAVEAS = exports2.OSC_PATCH_HOST_TRACE = exports2.OSC_PATCH_REPORTOUT = exports2.OSC_PATCH_EXECSCRIPT = exports2.OSC_PATCH_Q5 = exports2.SCOPE_APP_DBG_CTRL_CLSID = exports2.MDM_CLSID = exports2.PREFLIGHT_CHECK = void 0;
-    exports2.OSC_PATCH_PLUGIN_START = exports2.OSC_PATCH_LIVE_BUFFERS = void 0;
+    exports2.OSC_PATCH_SCRIPT_STOP = exports2.OSC_PATCH_TRACE_HOLD = exports2.OSC_PATCH_PLUGIN_START = exports2.OSC_PATCH_LIVE_BUFFERS = void 0;
     exports2.PREFLIGHT_CHECK = "preflight/check";
     exports2.MDM_CLSID = "{0BFCC060-8C1D-11D0-ACCD-00AA0060275C}";
     exports2.SCOPE_APP_DBG_CTRL_CLSID = "{176ED004-4A4D-439F-BDEC-5A78CC5BFC7B}";
@@ -6965,6 +6965,8 @@ var require_preflight = __commonJS({
     exports2.OSC_PATCH_PLUGIN_FONTS = 262144;
     exports2.OSC_PATCH_LIVE_BUFFERS = 524288;
     exports2.OSC_PATCH_PLUGIN_START = 1048576;
+    exports2.OSC_PATCH_TRACE_HOLD = 2097152;
+    exports2.OSC_PATCH_SCRIPT_STOP = 4194304;
   }
 });
 
@@ -7180,6 +7182,8 @@ var require_bridge = __commonJS({
         this.proc = null;
         this.nextId = 1;
         this.pending = /* @__PURE__ */ new Map();
+        this.exitError = null;
+        this.shutdownSent = false;
         this.rxBuffer = Buffer.alloc(0);
         this.timeoutMs = opts.requestTimeoutMs ?? 1e4;
         this.abiPolicy = opts.abiPolicy ?? "strict";
@@ -7215,17 +7219,21 @@ var require_bridge = __commonJS({
           const desk = `iscope${process.pid}x${Date.now().toString(36)}`;
           serveArgs.push("--desktop", desk);
         }
+        this.exitError = null;
+        this.shutdownSent = false;
         this.proc = (0, node_child_process_1.spawn)(helperPath, serveArgs, {
           stdio: ["pipe", "pipe", "pipe"],
           windowsHide: true
         });
+        this.proc.stdin.on("error", (err) => this.emit("rpc-error", err));
         this.proc.stdout.on("data", (chunk) => this.onStdout(chunk));
         this.proc.stderr.on("data", (chunk) => {
           this.opts.onStderr?.(chunk.toString("utf8"));
         });
         this.proc.on("exit", (code) => {
+          this.exitError = new Error(`helper exited with code ${code}`);
           this.emit("exit", code);
-          this.failAllPending(new Error(`helper exited with code ${code}`));
+          this.failAllPending(this.exitError);
         });
         this.proc.on("error", (err) => {
           this.emit("rpc-error", err);
@@ -7234,9 +7242,13 @@ var require_bridge = __commonJS({
       async stop() {
         if (!this.proc)
           return;
-        try {
-          await this.shutdown();
-        } catch {
+        if (this.shutdownSent) {
+          await this.waitForExit(2e3);
+        } else {
+          try {
+            await this.shutdown();
+          } catch {
+          }
         }
         if (this.proc && !this.proc.killed) {
           try {
@@ -7310,6 +7322,7 @@ var require_bridge = __commonJS({
         return result;
       }
       shutdown(args = {}) {
+        this.shutdownSent = true;
         return this.request("shutdown", args);
       }
       getStatus() {
@@ -7514,6 +7527,8 @@ var require_bridge = __commonJS({
         if (!this.proc || this.proc.killed) {
           return Promise.reject(new Error("bridge not started"));
         }
+        if (this.exitError)
+          return Promise.reject(this.exitError);
         const id = this.nextId++;
         const msg = { jsonrpc: "2.0", id, method, params };
         const body = Buffer.from(JSON.stringify(msg), "utf8");
@@ -7529,6 +7544,20 @@ var require_bridge = __commonJS({
             reject(new Error(`timeout for request '${method}' (id=${id}, after ${effectiveTimeoutMs}ms)`));
           }, effectiveTimeoutMs);
           this.pending.set(id, { resolve: resolve7, reject, timer, method });
+        });
+      }
+      waitForExit(ms) {
+        const proc = this.proc;
+        if (!proc || this.exitError)
+          return Promise.resolve();
+        return new Promise((done) => {
+          const finish = () => {
+            clearTimeout(timer);
+            proc.off("exit", finish);
+            done();
+          };
+          const timer = setTimeout(finish, ms);
+          proc.on("exit", finish);
         });
       }
       failAllPending(err) {
@@ -12194,6 +12223,34 @@ var require_open_dialog = __commonJS({
   }
 });
 
+// packages/dap-adapter/dist/src/dap-session/previous-script.js
+var require_previous_script = __commonJS({
+  "packages/dap-adapter/dist/src/dap-session/previous-script.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.PREVIOUS_SCRIPT_WAIT_MS = void 0;
+    exports2.previousScriptEnded = previousScriptEnded;
+    exports2.previousScriptRunningMessage = previousScriptRunningMessage;
+    var com_protocol_types_1 = require_src();
+    exports2.PREVIOUS_SCRIPT_WAIT_MS = 5e3;
+    var POLL_MS = 100;
+    async function previousScriptEnded(getStatus, waitMs = exports2.PREVIOUS_SCRIPT_WAIT_MS) {
+      for (const end = Date.now() + waitMs; ; ) {
+        const { status } = await getStatus();
+        if (status !== com_protocol_types_1.GSTID_IN_EXECUTION && status !== com_protocol_types_1.GSTID_IN_DEBUG)
+          return true;
+        if (Date.now() >= end)
+          return false;
+        await new Promise((r) => setTimeout(r, POLL_MS));
+      }
+    }
+    function previousScriptRunningMessage(dialogs) {
+      const waits = dialogs && dialogs.count > 0 ? ` It waits for an answer${dialogs.titles ? `: ${dialogs.titles}` : " in a dialog"}.` : "";
+      return `Oscilloscope is still running another script, so this one was not sent.${waits} Let that script finish or stop it in Oscilloscope, then start this one again.`;
+    }
+  }
+});
+
 // packages/dap-adapter/dist/src/dap-session/blocked-dialog.js
 var require_blocked_dialog = __commonJS({
   "packages/dap-adapter/dist/src/dap-session/blocked-dialog.js"(exports2) {
@@ -12354,6 +12411,7 @@ var require_adapter = __commonJS({
     var exception_info_1 = require_exception_info();
     var startup_halt_policy_1 = require_startup_halt_policy();
     var open_dialog_1 = require_open_dialog();
+    var previous_script_1 = require_previous_script();
     var blocked_dialog_1 = require_blocked_dialog();
     var program_resolver_1 = require_program_resolver();
     var com_protocol_types_1 = require_src();
@@ -12673,6 +12731,12 @@ var require_adapter = __commonJS({
             clsid: init.clsid ?? "canonical"
           };
           this.sendEvent(new debugadapter_1.Event(exports2.ISCOPE_SESSION_EVENT, sessionBody));
+          const canRun = init.weLaunched || await (0, previous_script_1.previousScriptEnded)(() => br.getStatus()).catch(() => true);
+          if (!canRun) {
+            const dialogs = await this.readOpenDialog(helperPath, init.pid);
+            this.failLaunch(response, (0, previous_script_1.previousScriptRunningMessage)(dialogs));
+            return;
+          }
           const openFileBefore = openFileExplicit ?? (!!mwfFromArg || init.weLaunched && !!mwf);
           if (openFileBefore) {
             if (!mwf) {
@@ -14186,6 +14250,10 @@ var require_adapter = __commonJS({
           void this.handleModalList(response);
           return;
         }
+        if (command === "ui/modalClick" || command === "ui/modalFill" || command === "ui/modalDismiss") {
+          void this.handleModalAction(command, response, args);
+          return;
+        }
         super.customRequest(command, response, args, request);
       }
       async handleSetSelection(response, args) {
@@ -14288,6 +14356,21 @@ var require_adapter = __commonJS({
           this.sendResponse(response);
         } catch (e) {
           this.sendErrorResponse(response, 1001, `ui/modalList failed: ${this.errMsg(e)}`);
+        }
+      }
+      /** The helper checks the arguments and the window. `pid` is always
+       *  this session's process, whatever the request says. */
+      async handleModalAction(command, response, args) {
+        if (!this.bridge || !this.oscWeLaunched || this.oscPid <= 0) {
+          this.sendErrorResponse(response, 1001, `${command} requires the Oscilloscope this session launched`);
+          return;
+        }
+        const target = { ...args, pid: this.oscPid };
+        try {
+          response.body = command === "ui/modalClick" ? await this.bridge.uiModalClick(target) : command === "ui/modalFill" ? await this.bridge.uiModalFill(target) : await this.bridge.uiModalDismiss(target);
+          this.sendResponse(response);
+        } catch (e) {
+          this.sendErrorResponse(response, 1001, `${command} failed: ${this.errMsg(e)}`);
         }
       }
       async handleScreenshot(response, args) {
@@ -29526,6 +29609,7 @@ function mergeTermination(current, incoming) {
     return { info: incoming, publish: true };
   }
   if (!current) return { info: incoming, publish: true };
+  if (current.reason === "script-finished") return { info: current, publish: false };
   return { info: incoming, publish: false };
 }
 function terminationFromBody(body) {
@@ -29586,7 +29670,7 @@ var Mutex = class {
     return current;
   }
 };
-var DapDriver = class _DapDriver {
+var DapDriver = class {
   extensionPath;
   debugServerJs;
   defaultTimeoutMs;
@@ -29628,9 +29712,6 @@ var DapDriver = class _DapDriver {
   /** `window` from the launch that owns this driver. `hidden` is a
    *  private desktop: dialogs are visible only to this session's helper. */
   windowMode;
-  /** Delays `script-finished` on a hidden window so a `blockedByDialog`
-   *  that the helper wrote first can still win the wait. */
-  scriptFinishTimer = null;
   /** Process binding announced by the adapter (custom DAP event). */
   oscSession = null;
   /** Pending step/continue/wait_for_paused awaiters. Resolved on
@@ -29771,7 +29852,6 @@ Reinstall the iScope extension or plugin. In a repository checkout, run: npm run
   }
   async disconnect() {
     return this.mutex.runExclusive(async () => {
-      this.cancelScriptFinishHold();
       if (!this.client) {
         this.state = "idle";
         return;
@@ -29812,6 +29892,13 @@ Reinstall the iScope extension or plugin. In a repository checkout, run: npm run
       const dc = this.requireClient();
       return dc.request("ui/modalList", {}, 8e3);
     });
+  }
+  /** Click, fill, or dismiss a dialog on this session's desktop.
+   *  Does not take the mutex: `debug_wait` holds it until the script
+   *  stops, and the script is waiting for this answer. */
+  async uiModalAction(action) {
+    const command = { click: "ui/modalClick", fill: "ui/modalFill", dismiss: "ui/modalDismiss" }[action.kind];
+    return this.requireClient().request(command, action.args, 8e3);
   }
   /** PNG of this session's window. The helper shares the hidden
    *  desktop, so EnumWindows there still finds the frame. */
@@ -30101,7 +30188,6 @@ Reinstall the iScope extension or plugin. In a repository checkout, run: npm run
     });
     dc.on("exited", () => {
       if (this.state !== "terminated") {
-        this.cancelScriptFinishHold();
         this.terminationInfo = this.terminationInfo ?? { reason: "process exited" };
         this.state = "terminated";
         this.resolvePendingWaits({ state: "terminated", exitInfo: this.terminationInfo });
@@ -30109,28 +30195,8 @@ Reinstall the iScope extension or plugin. In a repository checkout, run: npm run
     });
   }
   // ---- Wait management -------------------------------------------------
-  /** How long a hidden run holds `script-finished` so the dialog
-   *  notification, written before WM_CLOSE, can still replace it. */
-  static HIDDEN_FINISH_HOLD_MS = 50;
   applyTerminated(body) {
     const incoming = terminationFromBody(body);
-    if (incoming.reason === "script-finished" && this.windowMode === "hidden" && this.pendingWaits.length > 0 && this.terminationInfo?.reason !== "blockedByDialog") {
-      if (this.scriptFinishTimer) return;
-      this.scriptFinishTimer = setTimeout(() => {
-        this.scriptFinishTimer = null;
-        if (this.terminationInfo?.reason === "blockedByDialog") return;
-        this.commitTermination(incoming);
-      }, _DapDriver.HIDDEN_FINISH_HOLD_MS);
-      const timer = this.scriptFinishTimer;
-      if (typeof timer.unref === "function") timer.unref();
-      return;
-    }
-    if (incoming.reason === "blockedByDialog" || incoming.reason !== "script-finished") {
-      this.cancelScriptFinishHold();
-    }
-    this.commitTermination(incoming);
-  }
-  commitTermination(incoming) {
     const merged = mergeTermination(this.terminationInfo, incoming);
     this.terminationInfo = merged.info;
     const already = this.state === "terminated";
@@ -30138,11 +30204,6 @@ Reinstall the iScope extension or plugin. In a repository checkout, run: npm run
     if (merged.publish && (!already || incoming.reason === "blockedByDialog")) {
       this.resolvePendingWaits({ state: "terminated", exitInfo: merged.info });
     }
-  }
-  cancelScriptFinishHold() {
-    if (!this.scriptFinishTimer) return;
-    clearTimeout(this.scriptFinishTimer);
-    this.scriptFinishTimer = null;
   }
   waitForTransition(timeoutMs) {
     if (this.state === "paused" && this.lastStopped) {
@@ -30201,7 +30262,6 @@ Reinstall the iScope extension or plugin. In a repository checkout, run: npm run
     return this.client;
   }
   resetSessionState() {
-    this.cancelScriptFinishHold();
     this.outputBuffer.length = 0;
     this.outputNextId = 1;
     this.lastStopped = null;
@@ -30642,6 +30702,12 @@ function shapeTransition(t) {
 function waitGaveUp(t) {
   return t.state === "running" && t.waitedMs !== void 0;
 }
+var NOT_FINISHED = {
+  "engine-silent": "Oscilloscope sent no script event after the launch, so the script most likely did not run.",
+  "launch-failed": "The launch failed. The script did not finish.",
+  "helper-exited": "The helper process ended before the script finished.",
+  "process exited": "The debug adapter process ended before the script finished."
+};
 function nextFor(t) {
   if (t.state === "disconnected") {
     return {
@@ -30652,7 +30718,7 @@ function nextFor(t) {
   if (t.state === "running") {
     return {
       tool: "debug_wait",
-      why: "The script is still running. A later terminated state means it finished."
+      why: "The script is still running. It has finished only when the state is terminated and exitInfo.reason is script-finished."
     };
   }
   if (t.state === "paused" && t.stopped.reason === "exception") {
@@ -30674,9 +30740,17 @@ function nextFor(t) {
       why: `An unmatched dialog ended the hidden run.${title} Use that title as modalRules.title. Do not confirm Save changes.`
     };
   }
+  const reason = t.exitInfo?.reason;
+  if (reason === "script-finished") {
+    return {
+      tool: "debug_read_output",
+      why: "The script has finished. Read the output, then call debug_disconnect."
+    };
+  }
+  const failed = NOT_FINISHED[reason ?? ""] ?? `The session ended${reason ? ` (${reason})` : ""} without a report that the script finished.`;
   return {
     tool: "debug_read_output",
-    why: "The script has finished. Read the output, then call debug_disconnect."
+    why: `${failed} Read the output for the reason, then call debug_disconnect.`
   };
 }
 var transitionShape = external_exports.object({
@@ -33732,12 +33806,26 @@ var registerOscMetaTools = (server) => {
 
 // packages/mcp-server/src/tools/modal-route.ts
 async function listSessionModals(sessions, bridge, session, explicitPid) {
-  const via = sessions.hiddenModalDriver(session, explicitPid);
+  const pid = sessions.resolveOscPid(session, explicitPid);
+  const via = sessions.hiddenModalDriver(session, pid);
   if (via) {
     return await via.uiModalList();
   }
-  const pid = sessions.resolveOscPid(session, explicitPid);
   return bridge.uiModalList(pid !== void 0 ? { pid } : {});
+}
+async function actOnSessionModal(sessions, bridge, session, explicitPid, action) {
+  const pid = sessions.resolveOscPid(session, explicitPid);
+  const via = sessions.hiddenModalDriver(session, pid);
+  if (via) return via.uiModalAction(action);
+  const target = pid !== void 0 ? { pid } : {};
+  switch (action.kind) {
+    case "click":
+      return { ...await bridge.uiModalClick({ ...action.args, ...target }) };
+    case "fill":
+      return { ...await bridge.uiModalFill({ ...action.args, ...target }) };
+    case "dismiss":
+      return { ...await bridge.uiModalDismiss({ ...action.args, ...target }) };
+  }
 }
 
 // packages/mcp-server/src/tools/lifecycle.ts
@@ -34799,12 +34887,10 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
     },
     async (args) => {
       try {
-        const result = await bridge.uiModalClick({
-          hwnd: args.hwnd,
-          controlId: args.controlId,
-          ...resolvePid(args)
-        });
-        return ok(result);
+        return ok(await actOnSessionModal(sessions, bridge, args.session, args.pid, {
+          kind: "click",
+          args: { hwnd: args.hwnd, controlId: args.controlId }
+        }));
       } catch (e) {
         return fail(`ui_modal_click failed: ${errMsg10(e)}`);
       }
@@ -34836,13 +34922,10 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
     },
     async (args) => {
       try {
-        const result = await bridge.uiModalFill({
-          hwnd: args.hwnd,
-          controlId: args.controlId,
-          text: args.text,
-          ...resolvePid(args)
-        });
-        return ok(result);
+        return ok(await actOnSessionModal(sessions, bridge, args.session, args.pid, {
+          kind: "fill",
+          args: { hwnd: args.hwnd, controlId: args.controlId, text: args.text }
+        }));
       } catch (e) {
         return fail(`ui_modal_fill failed: ${errMsg10(e)}`);
       }
@@ -35073,12 +35156,10 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
     },
     async (args) => {
       try {
-        const result = await bridge.uiModalDismiss({
-          hwnd: args.hwnd,
-          mode: args.mode,
-          ...resolvePid(args)
-        });
-        return ok(result);
+        return ok(await actOnSessionModal(sessions, bridge, args.session, args.pid, {
+          kind: "dismiss",
+          args: { hwnd: args.hwnd, mode: args.mode }
+        }));
       } catch (e) {
         return fail(`ui_modal_dismiss failed: ${errMsg10(e)}`);
       }
@@ -35088,7 +35169,7 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
     "ui_script_stop",
     {
       title: "Abort the running script from the Analysis menu",
-      description: 'Choose Analysis \u2192 Abort script on the Oscilloscope main window. The menu resource is "&Abort script\\tCtrl+Shift+S", command 32830. The words on screen follow the interface language. The item is enabled only while a script is still running and no modal dialog is open. The helper sends WM_COMMAND 32830 to that main window with a 500 ms timeout, the same delivery bound as ui_modal_click. It does not walk child buttons and it does not click another control. Only the Oscilloscope this session launched (weLaunched, including newInstance) is eligible. A window the user already had open is refused. Do not taskkill Oscilloscope.exe by image name. If a modal is open, the call fails and does not send the command. ui_modal_click still refuses the main window. debug_disconnect closes the debug session; it does not choose this menu item. After a real command, Host.CanContinue() becomes false and the in-flight script call ends. Call it while the script is still running. A finished script and a pause on a runtime error are refused. A pause on a breakpoint still sends the command and warns that the menu item may be disabled.',
+      description: 'Choose Analysis \u2192 Abort script on the Oscilloscope main window. The menu resource is "&Abort script\\tCtrl+Shift+S", command 32830. The words on screen follow the interface language. The item is enabled only while a script is still running and no modal dialog is open. The helper queues WM_COMMAND 32830 and does not wait for the end of the script: call debug_wait. It does not walk child buttons and it does not click another control. Only the Oscilloscope this session launched (weLaunched, including newInstance) is eligible. A window the user already had open is refused. Do not taskkill Oscilloscope.exe by image name. If a modal is open, the call fails and does not send the command. ui_modal_click still refuses the main window. debug_disconnect closes the debug session; it does not choose this menu item. After a real command, Host.CanContinue() becomes false. An Oscilloscope with the script-stop capability also ends a script that does not ask it, usually within 3 s, a loop without any calls included. A script that has asked it at least once gets 10 s to finish. One long call ends only when it returns. Call it while the script is still running. A finished script and a pause on a runtime error are refused. A pause on a breakpoint still sends the command and warns that the menu item may be disabled.',
       inputSchema: {
         session: sessionInput
       },
