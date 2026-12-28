@@ -52,7 +52,7 @@ var require_preflight = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.OSC_PATCH_PLUGIN_FONTS = exports2.OSC_PATCH_TOUCH_DRAG = exports2.OSC_PATCH_BREAKPOINT_CONTEXT = exports2.OSC_PATCH_SETTINGS_KEYS = exports2.OSC_PATCH_PRESET_RATE = exports2.OSC_PATCH_SAVE_ALL = exports2.OSC_PATCH_CLOSE_SCRIPT = exports2.OSC_PATCH_USER_SENSORS_AUTO_ACTIVATE = exports2.OSC_PATCH_USER_SENSORS_VALIDATE = exports2.OSC_PATCH_USER_SENSORS_EMPTY_INI = exports2.OSC_PATCH_DEVICE_START = exports2.OSC_PATCH_RECENT_REOPEN = exports2.OSC_PATCH_STORAGE_LOC = exports2.OSC_PATCH_BOOKMARKS = exports2.OSC_PATCH_ANTITAMPER = exports2.OSC_PATCH_MEASURE_PANEL = exports2.OSC_PATCH_TOOLBAR_SHEET = exports2.OSC_PATCH_HELPER_PANEL = exports2.OSC_PATCH_REPORT_FONT = exports2.OSC_PATCH_RECORD_NAME = exports2.OSC_PATCH_CHANNEL_CHORD = exports2.OSC_PATCH_TOOLTIP_SHADOW = exports2.OSC_PATCH_NOTATION_BROWSER = exports2.OSC_PATCH_WAVEFORM_RUN = exports2.OSC_PATCH_ATTACHED_MISS = exports2.OSC_PATCH_REPORT_CLICK = exports2.OSC_PATCH_REPORT_MENU = exports2.OSC_PATCH_REPORT_COPY = exports2.OSC_PATCH_FILE_VAR_COLUMNS = exports2.OSC_PATCH_FILE_VARIABLES = exports2.OSC_PATCH_MWF_COMPRESS = exports2.OSC_PATCH_PLUGIN_LOAD = exports2.OSC_PATCH_SCRIPT_PANEL = exports2.OSC_PATCH_AVERAGE = exports2.OSC_PATCH_SELECTION = exports2.OSC_PATCH_WAVEFORM_FIRST = exports2.OSC_PATCH_SCRIPT_NAME = exports2.OSC_PATCH_REPORTOUT_EMPTY = exports2.OSC_PATCH_FILE_SHARE = exports2.OSC_PATCH_SCRIPT_ERROR = exports2.OSC_PATCH_ASC_AJS = exports2.OSC_PATCH_PROGRESS = exports2.OSC_PATCH_SAVEAS = exports2.OSC_PATCH_HOST_TRACE = exports2.OSC_PATCH_REPORTOUT = exports2.OSC_PATCH_EXECSCRIPT = exports2.OSC_PATCH_Q5 = exports2.SCOPE_APP_DBG_CTRL_CLSID = exports2.MDM_CLSID = exports2.PREFLIGHT_CHECK = void 0;
-    exports2.OSC_PATCH_SCRIPT_STOP = exports2.OSC_PATCH_TRACE_HOLD = exports2.OSC_PATCH_PLUGIN_START = exports2.OSC_PATCH_LIVE_BUFFERS = void 0;
+    exports2.OSC_PATCH_PRESET_PATH = exports2.OSC_PATCH_SCRIPT_STOP = exports2.OSC_PATCH_TRACE_HOLD = exports2.OSC_PATCH_PLUGIN_START = exports2.OSC_PATCH_LIVE_BUFFERS = void 0;
     exports2.PREFLIGHT_CHECK = "preflight/check";
     exports2.MDM_CLSID = "{0BFCC060-8C1D-11D0-ACCD-00AA0060275C}";
     exports2.SCOPE_APP_DBG_CTRL_CLSID = "{176ED004-4A4D-439F-BDEC-5A78CC5BFC7B}";
@@ -107,6 +107,7 @@ var require_preflight = __commonJS({
     exports2.OSC_PATCH_PLUGIN_START = 1048576;
     exports2.OSC_PATCH_TRACE_HOLD = 2097152;
     exports2.OSC_PATCH_SCRIPT_STOP = 4194304;
+    exports2.OSC_PATCH_PRESET_PATH = 8388608;
   }
 });
 
@@ -116,7 +117,7 @@ var require_abi = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.PROTOCOL_VERSION_METHOD = exports2.ISCOPE_BRIDGE_ABI_VERSION = void 0;
-    exports2.ISCOPE_BRIDGE_ABI_VERSION = "1.20.0";
+    exports2.ISCOPE_BRIDGE_ABI_VERSION = "1.21.0";
     exports2.PROTOCOL_VERSION_METHOD = "protocol/version";
   }
 });
@@ -574,8 +575,12 @@ var require_bridge = __commonJS({
       hostOpen(args) {
         return this.request("host/open", args, 2e4);
       }
-      hostClose() {
-        return this.request("host/close", {}, 15e3);
+      /**
+       * A recording that is in no file keeps the window open: `closed` is
+       * false and `unsaved` has the program's question. `discard` closes it.
+       */
+      hostClose(args = {}) {
+        return this.request("host/close", args, 15e3);
       }
       hostCommand(args) {
         return this.request("host/command", args, 2e4);
@@ -628,16 +633,9 @@ var require_bridge = __commonJS({
       hostOpenFile(args) {
         return this.request("host/openFile", args, 7e4);
       }
-      hostDevice(args) {
-        return this.request("host/device", args, 45e3);
-      }
       /** Apply device settings when requested, then send the start command to the host window. */
       hostDeviceCommand(args) {
         return this.request("host/deviceCommand", args, 2e4);
-      }
-      /** Click the green check on the start panel. Does not change the source or the channel count. */
-      hostDeviceConfirm() {
-        return this.request("host/deviceConfirm", {}, 2e4);
       }
       /** Status bar, page title, dialogs, and a crash record when the process has exited. No screenshot. */
       hostStatus() {
@@ -1026,7 +1024,7 @@ var require_src3 = __commonJS({
   "packages/iscope-bridge-client/dist/src/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.parseAbiVersion = exports2.applyAbiPolicy = exports2.checkAbiCompat = exports2.ProtocolVersionMismatchError = exports2.SCOPE_APP_DBG_CTRL_CLSID = exports2.MDM_CLSID = exports2.PREFLIGHT_CHECK = exports2.PROTOCOL_VERSION_METHOD = exports2.ISCOPE_BRIDGE_ABI_VERSION = exports2.UI_GRAPH_DATA = exports2.UI_VIEW_SCROLL = exports2.UI_REPORT_TAB = exports2.UI_REPORT_SHOW = exports2.UI_PANEL_OPEN = exports2.UI_SCRIPT_STOP = exports2.UI_MODAL_DISMISS = exports2.UI_MODAL_FILL = exports2.UI_MODAL_CLICK = exports2.UI_MODAL_LIST = exports2.dumpVlst = exports2.parseVlst = exports2.packEvalReqData = exports2.decodeVlstBase64 = exports2.OSC_UPDATE_REQUIRED_MARKER = exports2.oscUpdateButton = exports2.oscUpdateNotice = exports2.OSC_NOT_FOUND_MARKER = exports2.launchMsgNeedsOscPrompt = exports2.resolveHelperPath = exports2.ErrorCodes = exports2.BridgeBindingError = exports2.JsonRpcError = exports2.IScopeBridge = void 0;
+    exports2.parseAbiVersion = exports2.applyAbiPolicy = exports2.checkAbiCompat = exports2.ProtocolVersionMismatchError = exports2.SCOPE_APP_DBG_CTRL_CLSID = exports2.MDM_CLSID = exports2.PREFLIGHT_CHECK = exports2.PROTOCOL_VERSION_METHOD = exports2.ISCOPE_BRIDGE_ABI_VERSION = exports2.OSC_PATCH_PRESET_PATH = exports2.UI_GRAPH_DATA = exports2.UI_VIEW_SCROLL = exports2.UI_REPORT_TAB = exports2.UI_REPORT_SHOW = exports2.UI_PANEL_OPEN = exports2.UI_SCRIPT_STOP = exports2.UI_MODAL_DISMISS = exports2.UI_MODAL_FILL = exports2.UI_MODAL_CLICK = exports2.UI_MODAL_LIST = exports2.dumpVlst = exports2.parseVlst = exports2.packEvalReqData = exports2.decodeVlstBase64 = exports2.OSC_UPDATE_REQUIRED_MARKER = exports2.oscUpdateButton = exports2.oscUpdateNotice = exports2.OSC_NOT_FOUND_MARKER = exports2.launchMsgNeedsOscPrompt = exports2.resolveHelperPath = exports2.ErrorCodes = exports2.BridgeBindingError = exports2.JsonRpcError = exports2.IScopeBridge = void 0;
     var bridge_js_1 = require_bridge();
     Object.defineProperty(exports2, "IScopeBridge", { enumerable: true, get: function() {
       return bridge_js_1.IScopeBridge;
@@ -1105,6 +1103,9 @@ var require_src3 = __commonJS({
       return com_protocol_types_1.UI_GRAPH_DATA;
     } });
     var com_protocol_types_2 = require_src();
+    Object.defineProperty(exports2, "OSC_PATCH_PRESET_PATH", { enumerable: true, get: function() {
+      return com_protocol_types_2.OSC_PATCH_PRESET_PATH;
+    } });
     Object.defineProperty(exports2, "ISCOPE_BRIDGE_ABI_VERSION", { enumerable: true, get: function() {
       return com_protocol_types_2.ISCOPE_BRIDGE_ABI_VERSION;
     } });

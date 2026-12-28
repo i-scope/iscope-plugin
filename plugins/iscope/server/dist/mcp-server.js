@@ -2981,7 +2981,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve7.call(this, root, ref);
+      let _sch = resolve8.call(this, root, ref);
       if (_sch === void 0) {
         const schema = (_a = root.localRefs) === null || _a === void 0 ? void 0 : _a[ref];
         const { schemaId } = this.opts;
@@ -3008,7 +3008,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve7(root, ref) {
+    function resolve8(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -3635,21 +3635,21 @@ var require_fast_uri = __commonJS({
         normalizeString(uri, options);
       } else if (typeof uri === "object") {
         uri = /** @type {T} */
-        parse3(serialize(uri, options), options);
+        parse4(serialize(uri, options), options);
       }
       return uri;
     }
-    function resolve7(baseURI, relativeURI, options) {
+    function resolve8(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
-      const resolved = resolveComponent(parse3(baseURI, schemelessOptions), parse3(relativeURI, schemelessOptions), schemelessOptions, true);
+      const resolved = resolveComponent(parse4(baseURI, schemelessOptions), parse4(relativeURI, schemelessOptions), schemelessOptions, true);
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
     function resolveComponent(base, relative, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
-        base = parse3(serialize(base, options), options);
-        relative = parse3(serialize(relative, options), options);
+        base = parse4(serialize(base, options), options);
+        relative = parse4(serialize(relative, options), options);
       }
       options = options || {};
       if (!options.tolerant && relative.scheme) {
@@ -3872,7 +3872,7 @@ var require_fast_uri = __commonJS({
       }
       return { parsed, malformedAuthorityOrPort };
     }
-    function parse3(uri, opts) {
+    function parse4(uri, opts) {
       return parseWithStatus(uri, opts).parsed;
     }
     function normalizeString(uri, opts) {
@@ -3897,11 +3897,11 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize: normalize2,
-      resolve: resolve7,
+      resolve: resolve8,
       resolveComponent,
       equal,
       serialize,
-      parse: parse3
+      parse: parse4
     };
     module2.exports = fastUri;
     module2.exports.default = fastUri;
@@ -6912,7 +6912,7 @@ var require_preflight = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.OSC_PATCH_PLUGIN_FONTS = exports2.OSC_PATCH_TOUCH_DRAG = exports2.OSC_PATCH_BREAKPOINT_CONTEXT = exports2.OSC_PATCH_SETTINGS_KEYS = exports2.OSC_PATCH_PRESET_RATE = exports2.OSC_PATCH_SAVE_ALL = exports2.OSC_PATCH_CLOSE_SCRIPT = exports2.OSC_PATCH_USER_SENSORS_AUTO_ACTIVATE = exports2.OSC_PATCH_USER_SENSORS_VALIDATE = exports2.OSC_PATCH_USER_SENSORS_EMPTY_INI = exports2.OSC_PATCH_DEVICE_START = exports2.OSC_PATCH_RECENT_REOPEN = exports2.OSC_PATCH_STORAGE_LOC = exports2.OSC_PATCH_BOOKMARKS = exports2.OSC_PATCH_ANTITAMPER = exports2.OSC_PATCH_MEASURE_PANEL = exports2.OSC_PATCH_TOOLBAR_SHEET = exports2.OSC_PATCH_HELPER_PANEL = exports2.OSC_PATCH_REPORT_FONT = exports2.OSC_PATCH_RECORD_NAME = exports2.OSC_PATCH_CHANNEL_CHORD = exports2.OSC_PATCH_TOOLTIP_SHADOW = exports2.OSC_PATCH_NOTATION_BROWSER = exports2.OSC_PATCH_WAVEFORM_RUN = exports2.OSC_PATCH_ATTACHED_MISS = exports2.OSC_PATCH_REPORT_CLICK = exports2.OSC_PATCH_REPORT_MENU = exports2.OSC_PATCH_REPORT_COPY = exports2.OSC_PATCH_FILE_VAR_COLUMNS = exports2.OSC_PATCH_FILE_VARIABLES = exports2.OSC_PATCH_MWF_COMPRESS = exports2.OSC_PATCH_PLUGIN_LOAD = exports2.OSC_PATCH_SCRIPT_PANEL = exports2.OSC_PATCH_AVERAGE = exports2.OSC_PATCH_SELECTION = exports2.OSC_PATCH_WAVEFORM_FIRST = exports2.OSC_PATCH_SCRIPT_NAME = exports2.OSC_PATCH_REPORTOUT_EMPTY = exports2.OSC_PATCH_FILE_SHARE = exports2.OSC_PATCH_SCRIPT_ERROR = exports2.OSC_PATCH_ASC_AJS = exports2.OSC_PATCH_PROGRESS = exports2.OSC_PATCH_SAVEAS = exports2.OSC_PATCH_HOST_TRACE = exports2.OSC_PATCH_REPORTOUT = exports2.OSC_PATCH_EXECSCRIPT = exports2.OSC_PATCH_Q5 = exports2.SCOPE_APP_DBG_CTRL_CLSID = exports2.MDM_CLSID = exports2.PREFLIGHT_CHECK = void 0;
-    exports2.OSC_PATCH_SCRIPT_STOP = exports2.OSC_PATCH_TRACE_HOLD = exports2.OSC_PATCH_PLUGIN_START = exports2.OSC_PATCH_LIVE_BUFFERS = void 0;
+    exports2.OSC_PATCH_PRESET_PATH = exports2.OSC_PATCH_SCRIPT_STOP = exports2.OSC_PATCH_TRACE_HOLD = exports2.OSC_PATCH_PLUGIN_START = exports2.OSC_PATCH_LIVE_BUFFERS = void 0;
     exports2.PREFLIGHT_CHECK = "preflight/check";
     exports2.MDM_CLSID = "{0BFCC060-8C1D-11D0-ACCD-00AA0060275C}";
     exports2.SCOPE_APP_DBG_CTRL_CLSID = "{176ED004-4A4D-439F-BDEC-5A78CC5BFC7B}";
@@ -6967,6 +6967,7 @@ var require_preflight = __commonJS({
     exports2.OSC_PATCH_PLUGIN_START = 1048576;
     exports2.OSC_PATCH_TRACE_HOLD = 2097152;
     exports2.OSC_PATCH_SCRIPT_STOP = 4194304;
+    exports2.OSC_PATCH_PRESET_PATH = 8388608;
   }
 });
 
@@ -6976,7 +6977,7 @@ var require_abi = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.PROTOCOL_VERSION_METHOD = exports2.ISCOPE_BRIDGE_ABI_VERSION = void 0;
-    exports2.ISCOPE_BRIDGE_ABI_VERSION = "1.20.0";
+    exports2.ISCOPE_BRIDGE_ABI_VERSION = "1.21.0";
     exports2.PROTOCOL_VERSION_METHOD = "protocol/version";
   }
 });
@@ -7434,8 +7435,12 @@ var require_bridge = __commonJS({
       hostOpen(args) {
         return this.request("host/open", args, 2e4);
       }
-      hostClose() {
-        return this.request("host/close", {}, 15e3);
+      /**
+       * A recording that is in no file keeps the window open: `closed` is
+       * false and `unsaved` has the program's question. `discard` closes it.
+       */
+      hostClose(args = {}) {
+        return this.request("host/close", args, 15e3);
       }
       hostCommand(args) {
         return this.request("host/command", args, 2e4);
@@ -7488,16 +7493,9 @@ var require_bridge = __commonJS({
       hostOpenFile(args) {
         return this.request("host/openFile", args, 7e4);
       }
-      hostDevice(args) {
-        return this.request("host/device", args, 45e3);
-      }
       /** Apply device settings when requested, then send the start command to the host window. */
       hostDeviceCommand(args) {
         return this.request("host/deviceCommand", args, 2e4);
-      }
-      /** Click the green check on the start panel. Does not change the source or the channel count. */
-      hostDeviceConfirm() {
-        return this.request("host/deviceConfirm", {}, 2e4);
       }
       /** Status bar, page title, dialogs, and a crash record when the process has exited. No screenshot. */
       hostStatus() {
@@ -7538,12 +7536,12 @@ var require_bridge = __commonJS({
         this.proc.stdin.write(header);
         this.proc.stdin.write(body);
         const effectiveTimeoutMs = timeoutMsOverride ?? this.timeoutMs;
-        return new Promise((resolve7, reject) => {
+        return new Promise((resolve8, reject) => {
           const timer = setTimeout(() => {
             this.pending.delete(id);
             reject(new Error(`timeout for request '${method}' (id=${id}, after ${effectiveTimeoutMs}ms)`));
           }, effectiveTimeoutMs);
-          this.pending.set(id, { resolve: resolve7, reject, timer, method });
+          this.pending.set(id, { resolve: resolve8, reject, timer, method });
         });
       }
       waitForExit(ms) {
@@ -7886,7 +7884,7 @@ var require_src3 = __commonJS({
   "packages/iscope-bridge-client/dist/src/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.parseAbiVersion = exports2.applyAbiPolicy = exports2.checkAbiCompat = exports2.ProtocolVersionMismatchError = exports2.SCOPE_APP_DBG_CTRL_CLSID = exports2.MDM_CLSID = exports2.PREFLIGHT_CHECK = exports2.PROTOCOL_VERSION_METHOD = exports2.ISCOPE_BRIDGE_ABI_VERSION = exports2.UI_GRAPH_DATA = exports2.UI_VIEW_SCROLL = exports2.UI_REPORT_TAB = exports2.UI_REPORT_SHOW = exports2.UI_PANEL_OPEN = exports2.UI_SCRIPT_STOP = exports2.UI_MODAL_DISMISS = exports2.UI_MODAL_FILL = exports2.UI_MODAL_CLICK = exports2.UI_MODAL_LIST = exports2.dumpVlst = exports2.parseVlst = exports2.packEvalReqData = exports2.decodeVlstBase64 = exports2.OSC_UPDATE_REQUIRED_MARKER = exports2.oscUpdateButton = exports2.oscUpdateNotice = exports2.OSC_NOT_FOUND_MARKER = exports2.launchMsgNeedsOscPrompt = exports2.resolveHelperPath = exports2.ErrorCodes = exports2.BridgeBindingError = exports2.JsonRpcError = exports2.IScopeBridge = void 0;
+    exports2.parseAbiVersion = exports2.applyAbiPolicy = exports2.checkAbiCompat = exports2.ProtocolVersionMismatchError = exports2.SCOPE_APP_DBG_CTRL_CLSID = exports2.MDM_CLSID = exports2.PREFLIGHT_CHECK = exports2.PROTOCOL_VERSION_METHOD = exports2.ISCOPE_BRIDGE_ABI_VERSION = exports2.OSC_PATCH_PRESET_PATH = exports2.UI_GRAPH_DATA = exports2.UI_VIEW_SCROLL = exports2.UI_REPORT_TAB = exports2.UI_REPORT_SHOW = exports2.UI_PANEL_OPEN = exports2.UI_SCRIPT_STOP = exports2.UI_MODAL_DISMISS = exports2.UI_MODAL_FILL = exports2.UI_MODAL_CLICK = exports2.UI_MODAL_LIST = exports2.dumpVlst = exports2.parseVlst = exports2.packEvalReqData = exports2.decodeVlstBase64 = exports2.OSC_UPDATE_REQUIRED_MARKER = exports2.oscUpdateButton = exports2.oscUpdateNotice = exports2.OSC_NOT_FOUND_MARKER = exports2.launchMsgNeedsOscPrompt = exports2.resolveHelperPath = exports2.ErrorCodes = exports2.BridgeBindingError = exports2.JsonRpcError = exports2.IScopeBridge = void 0;
     var bridge_js_1 = require_bridge();
     Object.defineProperty(exports2, "IScopeBridge", { enumerable: true, get: function() {
       return bridge_js_1.IScopeBridge;
@@ -7965,6 +7963,9 @@ var require_src3 = __commonJS({
       return com_protocol_types_1.UI_GRAPH_DATA;
     } });
     var com_protocol_types_2 = require_src();
+    Object.defineProperty(exports2, "OSC_PATCH_PRESET_PATH", { enumerable: true, get: function() {
+      return com_protocol_types_2.OSC_PATCH_PRESET_PATH;
+    } });
     Object.defineProperty(exports2, "ISCOPE_BRIDGE_ABI_VERSION", { enumerable: true, get: function() {
       return com_protocol_types_2.ISCOPE_BRIDGE_ABI_VERSION;
     } });
@@ -8824,14 +8825,14 @@ var require_read_wasm = __commonJS({
     var fs2 = require("fs");
     var path3 = require("path");
     module2.exports = function readWasm() {
-      return new Promise((resolve7, reject) => {
+      return new Promise((resolve8, reject) => {
         const wasmPath = path3.join(__dirname, "mappings.wasm");
         fs2.readFile(wasmPath, null, (error2, data) => {
           if (error2) {
             reject(error2);
             return;
           }
-          resolve7(data.buffer);
+          resolve8(data.buffer);
         });
       });
     };
@@ -11531,13 +11532,13 @@ var require_internalLogger = __commonJS({
         process.removeListener("SIGINT", this.disposeCallback);
       }
       dispose() {
-        return new Promise((resolve7) => {
+        return new Promise((resolve8) => {
           this.removeShutdownListeners();
           if (this._logFileStream) {
-            this._logFileStream.end(resolve7);
+            this._logFileStream.end(resolve8);
             this._logFileStream = null;
           } else {
-            resolve7();
+            resolve8();
           }
         });
       }
@@ -13604,9 +13605,9 @@ var require_adapter = __commonJS({
         }
         const hideNoise = this.deps.getSetting("locals.hideEngineNoise", true);
         const omitNoise = hideNoise && this.deps.getSetting("locals.omitEngineNoise", true);
-        const rows = (nodes ?? []).filter((n) => !hideNoise || !isGetVariableNoneRow(n));
-        const siblingNames = new Set(rows.map((c) => c.name));
-        const displayRows = omitNoise ? rows.filter((n) => !isEngineNoiseRow(n, siblingNames)) : rows;
+        const rows2 = (nodes ?? []).filter((n) => !hideNoise || !isGetVariableNoneRow(n));
+        const siblingNames = new Set(rows2.map((c) => c.name));
+        const displayRows = omitNoise ? rows2.filter((n) => !isEngineNoiseRow(n, siblingNames)) : rows2;
         const parentPath = handle.path ?? "";
         const variables = handle.kind === "scope-locals" ? displayRows.filter((n) => !isHiddenTopLevelLocal(n)).map((n) => this.nodeToVariable(n, omitNoise ? void 0 : localsPresentationHint(n, siblingNames, hideNoise), parentPath, handle.contextId)) : displayRows.map((n) => this.nodeToVariable(n, omitNoise ? void 0 : localsPresentationHint(n, siblingNames, hideNoise), parentPath, handle.contextId));
         response.body = { variables };
@@ -26586,7 +26587,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve7) => setTimeout(resolve7, pollInterval));
+        await new Promise((resolve8) => setTimeout(resolve8, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error2) {
@@ -26603,7 +26604,7 @@ var Protocol = class {
    */
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve7, reject) => {
+    return new Promise((resolve8, reject) => {
       const earlyReject = (error2) => {
         reject(error2);
       };
@@ -26681,7 +26682,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve7(parseResult.data);
+            resolve8(parseResult.data);
           }
         } catch (error2) {
           reject(error2);
@@ -26942,12 +26943,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve7, reject) => {
+    return new Promise((resolve8, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve7, interval);
+      const timeoutId = setTimeout(resolve8, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -28047,7 +28048,7 @@ var McpServer = class {
     let task = createTaskResult.task;
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-      await new Promise((resolve7) => setTimeout(resolve7, pollInterval));
+      await new Promise((resolve8) => setTimeout(resolve8, pollInterval));
       const updatedTask = await extra.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
@@ -28696,12 +28697,12 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve7) => {
+    return new Promise((resolve8) => {
       const json = serializeMessage(message);
       if (this._stdout.write(json)) {
-        resolve7();
+        resolve8();
       } else {
-        this._stdout.once("drain", resolve7);
+        this._stdout.once("drain", resolve8);
       }
     });
   }
@@ -29206,20 +29207,25 @@ var HostSessions = class {
     }
   }
   async summaries() {
-    const rows = [];
+    const rows2 = [];
     for (const record2 of this.sessions.values()) {
       await this.refresh(record2);
-      rows.push(summarizeHost(record2));
+      rows2.push(summarizeHost(record2));
     }
-    return rows;
+    return rows2;
   }
-  async close(name) {
+  /** `unsaved` is set when the window stayed open with a recording that is in no file. The session stays too. */
+  async close(name, opts = {}) {
     const record2 = this.require(name);
     this.sessions.delete(name);
     let closed = false;
     let processExited = null;
     try {
-      const raw = await record2.bridge.hostClose();
+      const raw = await record2.bridge.hostClose(opts);
+      if (typeof raw["unsaved"] === "string") {
+        this.sessions.set(name, record2);
+        return { closed: false, pid: record2.pid, processExited: false, unsaved: raw["unsaved"] };
+      }
       if (raw["pid"] === record2.pid) {
         closed = raw["closed"] === true;
         if (typeof raw["processExited"] === "boolean") processExited = raw["processExited"];
@@ -29234,8 +29240,9 @@ var HostSessions = class {
   }
   async closeAll() {
     for (const name of this.names()) {
+      const { bridge } = this.require(name);
       try {
-        await this.close(name);
+        if ((await this.close(name)).unsaved) await bridge.stop();
       } catch {
       }
     }
@@ -29465,13 +29472,13 @@ var DapClient = class extends import_node_events.EventEmitter {
       return Promise.reject(new Error(`DAP request '${command}' write failed: ${msg}`));
     }
     const wait = timeoutMs ?? this.defaultTimeoutMs;
-    return new Promise((resolve7, reject) => {
+    return new Promise((resolve8, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(seq);
         reject(new Error(`DAP request '${command}' timed out after ${wait}ms`));
       }, wait);
       this.pending.set(seq, {
-        resolve: (body) => resolve7(body),
+        resolve: (body) => resolve8(body),
         reject,
         timer,
         command
@@ -29483,10 +29490,10 @@ var DapClient = class extends import_node_events.EventEmitter {
    *  they expect. */
   waitForEvent(name, timeoutMs) {
     const wait = timeoutMs ?? this.defaultTimeoutMs;
-    return new Promise((resolve7, reject) => {
+    return new Promise((resolve8, reject) => {
       const handler = (ev) => {
         clearTimeout(timer);
-        resolve7(ev);
+        resolve8(ev);
       };
       const timer = setTimeout(() => {
         this.off(name, handler);
@@ -29510,11 +29517,11 @@ var DapClient = class extends import_node_events.EventEmitter {
       child.stdin?.end();
     } catch {
     }
-    await new Promise((resolve7) => {
+    await new Promise((resolve8) => {
       const onExit = () => {
         clearTimeout(termTimer);
         clearTimeout(killTimer);
-        resolve7();
+        resolve8();
       };
       const termTimer = setTimeout(() => {
         try {
@@ -29527,7 +29534,7 @@ var DapClient = class extends import_node_events.EventEmitter {
           child.kill("SIGKILL");
         } catch {
         }
-        setTimeout(resolve7, 100);
+        setTimeout(resolve8, 100);
       }, gracefulMs + 1e3);
       child.once("exit", onExit);
     });
@@ -29809,13 +29816,22 @@ Reinstall the iScope extension or plugin. In a repository checkout, run: npm run
       this.wireClientEvents(dc);
       this.state = "launching";
       await dc.start();
-      await dc.request("initialize", {
-        adapterID: "iscope-ajs",
-        linesStartAt1: true,
-        columnsStartAt1: true,
-        pathFormat: "path"
-      });
-      const initialized = dc.waitForEvent("initialized", timeoutMs);
+      let alreadyInitialized = false;
+      const onInitialized = () => {
+        alreadyInitialized = true;
+      };
+      dc.once("initialized", onInitialized);
+      try {
+        await dc.request("initialize", {
+          adapterID: "iscope-ajs",
+          linesStartAt1: true,
+          columnsStartAt1: true,
+          pathFormat: "path"
+        });
+      } finally {
+        dc.off("initialized", onInitialized);
+      }
+      const initialized = alreadyInitialized ? void 0 : dc.waitForEvent("initialized", timeoutMs);
       const dapLaunchArgs = {
         type: "iscope-ajs",
         request: "launch",
@@ -30214,12 +30230,12 @@ Reinstall the iScope extension or plugin. In a repository checkout, run: npm run
       if (this.terminationInfo) out.exitInfo = this.terminationInfo;
       return Promise.resolve(out);
     }
-    return new Promise((resolve7) => {
+    return new Promise((resolve8) => {
       const timer = setTimeout(() => {
         this.removePending(entry);
-        resolve7({ state: "running", waitedMs: timeoutMs });
+        resolve8({ state: "running", waitedMs: timeoutMs });
       }, timeoutMs);
-      const entry = { resolve: resolve7, timer };
+      const entry = { resolve: resolve8, timer };
       this.pendingWaits.push(entry);
     });
   }
@@ -30850,7 +30866,7 @@ function renderServerInstructions() {
 
 // packages/mcp-server/src/tools/session-arg.ts
 var sessionInput = external_exports.string().optional().describe(
-  `Name of the debug session to act on. Default "${DEFAULT_SESSION}". debug_launch creates a session under this name; every other tool needs it to exist. Use distinct names (for example "w1", "w2") to drive several Oscilloscope windows from this one server; debug_sessions_list shows what is open.`
+  `Name of the debug session to act on. Default "${DEFAULT_SESSION}". debug_launch creates a session under this name; every other tool needs it to exist. The ui_modal_* tools also take a name from host_open. Use distinct names (for example "w1", "w2") to drive several Oscilloscope windows from this one server; debug_sessions_list shows what is open.`
 );
 
 // packages/mcp-server/src/tools/breakpoints.ts
@@ -31043,8 +31059,8 @@ var TOOL_CATALOG = [
   { name: "ui_panel_open", group: "ui", task: "Analyzer panel", summary: "Analysis, Load analyzer panel (command 32925) for an .aps, .apn, or .apc file." },
   { name: "host_open", group: "host-plugin", task: "Plugin host", summary: "Open a private Oscilloscope. No script and no debug session." },
   { name: "host_close", group: "host-plugin", task: "Plugin host", summary: "Close the plugin host and verify PID exit." },
-  { name: "device_start", group: "host-plugin", task: "Plugin host", summary: "Start the emulator by the check command. pixel true is the old click." },
-  { name: "device_confirm", group: "host-plugin", task: "Plugin host", summary: "Send the emulator command. pixel true clicks the green check." },
+  { name: "device_start", group: "host-plugin", task: "Plugin host", summary: "Start the emulator by the check command." },
+  { name: "device_confirm", group: "host-plugin", task: "Plugin host", summary: "Send the emulator command." },
   { name: "device_wait", group: "host-plugin", task: "Plugin host", summary: "Wait until the file ends. Records the time and the status." },
   { name: "device_stop", group: "host-plugin", task: "Plugin host", summary: "Stop the device and optionally verify module release." },
   { name: "device_state", group: "host-plugin", task: "Plugin host", summary: "Read the last start, LastMode.upc, and where that file was written." },
@@ -31470,8 +31486,8 @@ var registerGuideTools = (server) => {
 };
 
 // packages/mcp-server/src/tools/host-plugin.ts
-var import_node_fs6 = require("node:fs");
-var import_node_path8 = require("node:path");
+var import_node_fs7 = require("node:fs");
+var import_node_path9 = require("node:path");
 
 // packages/mcp-server/src/host-stop.ts
 var PLUGIN_CALL_REJECTED = "rejected while a plugin call was in progress";
@@ -31570,16 +31586,77 @@ async function confirmStop(hooks, attempts, limit, raw) {
   };
 }
 
-// packages/mcp-server/src/plugin-release.ts
+// packages/mcp-server/src/open-recording.ts
+var import_node_fs5 = require("node:fs");
 var import_node_path6 = require("node:path");
+var import_promises = require("node:timers/promises");
+var VIEW_CLASS = "WAL_FVClass";
+var CAPTION_LENGTH = 240;
+var STILL_OPENING = "the file is still opening";
+function rows(value) {
+  return Array.isArray(value) ? value : [];
+}
+function caption(text) {
+  return text.slice(0, CAPTION_LENGTH).toLowerCase();
+}
+function captionsOf(path3) {
+  const names = [(0, import_node_path6.parse)(path3).name];
+  try {
+    names.push((0, import_node_path6.parse)(import_node_fs5.realpathSync.native(path3)).name);
+  } catch {
+  }
+  return names.map(caption);
+}
+function needsAnswer(modal) {
+  const classes = rows(modal["controls"]).map((control) => String(control["className"] ?? "").toLowerCase());
+  return classes.includes("button") && !classes.includes("msctls_progress32");
+}
+async function openRecording(bridge, mwf, limitMs = 6e4, pollMs = 50) {
+  const path3 = (0, import_node_path6.resolve)(mwf);
+  const opened = await bridge.hostOpenFile({ path: path3 });
+  if (opened["ok"] !== true && opened["error"] !== STILL_OPENING) return opened;
+  const captions = captionsOf(path3);
+  let seen = "";
+  let changedAt = Date.now();
+  let asking;
+  for (; ; ) {
+    const status = await bridge.hostStatus();
+    if (status["alive"] === false) {
+      return { ...opened, ok: false, error: "Oscilloscope closed while it opened the oscillogram" };
+    }
+    const dialogs = rows(status["dialogs"]);
+    if (dialogs.length > 0) {
+      const listed = await bridge.uiModalList({});
+      const found = rows(listed?.["modals"]).find(needsAnswer)?.["hwnd"];
+      const modal = dialogs.find((dialog) => dialog["hwnd"] === found);
+      const again = found === asking;
+      asking = found;
+      if (modal && again) return { ...opened, ok: false, error: "a dialog opened instead of the oscillogram", modal };
+    } else if (status["responsive"] === true && rows(status["texts"]).some((row) => String(row["className"] ?? "").startsWith(VIEW_CLASS) && captions.includes(caption(String(row["text"] ?? ""))))) {
+      const { error: _stillOpening, ...reply } = opened;
+      return { ...reply, ok: true, modal: null };
+    }
+    const now = JSON.stringify([dialogs, status["texts"], status["status"]]);
+    if (now !== seen) {
+      seen = now;
+      changedAt = Date.now();
+    } else if (Date.now() - changedAt >= limitMs) {
+      return { ...opened, ok: false, error: `the oscillogram did not open: nothing changed for ${Math.round(limitMs / 1e3)} s` };
+    }
+    await (0, import_promises.setTimeout)(pollMs);
+  }
+}
+
+// packages/mcp-server/src/plugin-release.ts
+var import_node_path7 = require("node:path");
 function fullModulePath(path3) {
   if (!/^(?:[a-z]:[\\/]|[\\/]{2}[^\\/]+[\\/][^\\/]+[\\/])/i.test(path3)) {
     throw new Error("modulePath must be the full Windows path of the plugin module.");
   }
-  return import_node_path6.win32.normalize(path3);
+  return import_node_path7.win32.normalize(path3);
 }
 function sameModulePath(left, right) {
-  return import_node_path6.win32.normalize(left).toLowerCase() === import_node_path6.win32.normalize(right).toLowerCase();
+  return import_node_path7.win32.normalize(left).toLowerCase() === import_node_path7.win32.normalize(right).toLowerCase();
 }
 async function observeModule(record2, modulePath) {
   const observation = { loaded: null, alive: null, responsive: null };
@@ -31661,8 +31738,8 @@ async function answerDeviceType(bridge) {
 }
 
 // packages/mcp-server/src/preset-files.ts
-var import_node_fs5 = require("node:fs");
-var import_node_path7 = require("node:path");
+var import_node_fs6 = require("node:fs");
+var import_node_path8 = require("node:path");
 function sortGroup(value) {
   const ch = value.toLocaleLowerCase("en-US")[0] ?? "";
   if (ch === "_") return 3;
@@ -31687,7 +31764,7 @@ function channelsFromMGen(mgen) {
   return null;
 }
 function readOscText(path3) {
-  const buf = (0, import_node_fs5.readFileSync)(path3);
+  const buf = (0, import_node_fs6.readFileSync)(path3);
   if (buf.length >= 2 && buf[0] === 255 && buf[1] === 254) {
     return buf.subarray(2).toString("utf16le");
   }
@@ -31720,8 +31797,8 @@ function channelTetrad(mgen) {
   return null;
 }
 function languageKey(exeDir) {
-  if ((0, import_node_fs5.existsSync)((0, import_node_path7.join)(exeDir, "Ukrainian.lng"))) return "LName_422";
-  if ((0, import_node_fs5.existsSync)((0, import_node_path7.join)(exeDir, "Russian.lng"))) return "LName_419";
+  if ((0, import_node_fs6.existsSync)((0, import_node_path8.join)(exeDir, "Ukrainian.lng"))) return "LName_422";
+  if ((0, import_node_fs6.existsSync)((0, import_node_path8.join)(exeDir, "Russian.lng"))) return "LName_419";
   return "LName_409";
 }
 function captionOf(text, stem, exeDir) {
@@ -31733,45 +31810,50 @@ function captionOf(text, stem, exeDir) {
 function fileNode(exeDir, path3, relative) {
   const sortKey = path3.slice(path3.lastIndexOf("\\") + 1).slice(path3.lastIndexOf("/") + 1);
   const stem = sortKey.replace(/\.upc$/i, "");
-  let caption = stem;
+  let caption2 = stem;
   try {
-    caption = captionOf(readOscText(path3), stem, exeDir);
+    caption2 = captionOf(readOscText(path3), stem, exeDir);
   } catch {
-    caption = stem;
+    caption2 = stem;
   }
-  return { kind: "file", sortKey, stem, caption, relative, path: path3 };
+  return { kind: "file", sortKey, stem, caption: caption2, relative, path: path3 };
 }
-function folderNode(exeDir, dir, name) {
-  const cfg = (0, import_node_path7.join)(dir, "Folder.cfg");
-  let caption = name;
-  if ((0, import_node_fs5.existsSync)(cfg)) {
+var MAX_FOLDER_DEPTH = 3;
+function folderNode(exeDir, dir, relative, depth) {
+  const name = relative.slice(relative.lastIndexOf("/") + 1);
+  const cfg = (0, import_node_path8.join)(dir, "Folder.cfg");
+  let caption2 = name;
+  if ((0, import_node_fs6.existsSync)(cfg)) {
     try {
-      caption = captionOf(readOscText(cfg), name, exeDir);
+      caption2 = captionOf(readOscText(cfg), name, exeDir);
     } catch {
-      caption = name;
+      caption2 = name;
     }
   }
-  const children = (0, import_node_fs5.readdirSync)(dir).filter((entry) => entry.toLowerCase().endsWith(".upc")).map((entry) => fileNode(exeDir, (0, import_node_path7.join)(dir, entry), `${name}/${entry.replace(/\.upc$/i, "")}`)).sort((a, b) => comparePresetKeys(a.sortKey, b.sortKey));
-  return { kind: "folder", sortKey: name, stem: name, caption, relative: name, path: dir, children };
+  const children = depth > MAX_FOLDER_DEPTH ? [] : readNodes(exeDir, dir, `${relative}/`, depth + 1);
+  return { kind: "folder", sortKey: name, stem: name, caption: caption2, relative, path: dir, children };
 }
-function listPresets(exeDir) {
-  const dir = (0, import_node_path7.join)(exeDir, "Presets");
-  if (!(0, import_node_fs5.existsSync)(dir)) {
-    return { presets: [], emptyBecause: "Presets is missing, so Load user preset would say the list is empty" };
-  }
-  const presets = [];
-  for (const entry of (0, import_node_fs5.readdirSync)(dir)) {
-    const path3 = (0, import_node_path7.join)(dir, entry);
+function readNodes(exeDir, dir, prefix, depth) {
+  const nodes = [];
+  for (const entry of (0, import_node_fs6.readdirSync)(dir)) {
+    const path3 = (0, import_node_path8.join)(dir, entry);
     let st;
     try {
-      st = (0, import_node_fs5.statSync)(path3);
+      st = (0, import_node_fs6.statSync)(path3);
     } catch {
       continue;
     }
-    if (st.isDirectory()) presets.push(folderNode(exeDir, path3, entry));
-    else if (entry.toLowerCase().endsWith(".upc")) presets.push(fileNode(exeDir, path3, entry.replace(/\.upc$/i, "")));
+    if (st.isDirectory()) nodes.push(folderNode(exeDir, path3, `${prefix}${entry}`, depth));
+    else if (entry.toLowerCase().endsWith(".upc")) nodes.push(fileNode(exeDir, path3, `${prefix}${entry.replace(/\.upc$/i, "")}`));
   }
-  presets.sort((a, b) => comparePresetKeys(a.sortKey, b.sortKey));
+  return nodes.sort((a, b) => comparePresetKeys(a.sortKey, b.sortKey));
+}
+function listPresets(exeDir) {
+  const dir = (0, import_node_path8.join)(exeDir, "Presets");
+  if (!(0, import_node_fs6.existsSync)(dir)) {
+    return { presets: [], emptyBecause: "Presets is missing, so Load user preset would say the list is empty" };
+  }
+  const presets = readNodes(exeDir, dir, "", 1);
   return { presets, emptyBecause: presets.length === 0 ? "Presets has no .upc files" : null };
 }
 function sameName(node, query) {
@@ -31787,31 +31869,40 @@ function menuOrder(presets) {
   }
   return pinned.length > 0 ? [...pinned, ...rest] : presets;
 }
+function presetHits(nodes, above = []) {
+  return nodes.flatMap((node, index) => {
+    const rows2 = [...above, above.length > 0 ? index + 1 : index];
+    return node.kind === "file" ? [{ node, rows: rows2 }] : presetHits(node.children ?? [], rows2);
+  });
+}
 function findPreset(presets, name) {
-  const ordered = menuOrder(presets);
   const query = name.trim();
-  const slash = query.split(/[/\\]/).filter(Boolean);
-  if (slash.length === 2) {
-    const folderAt = ordered.findIndex((n) => n.kind === "folder" && sameName(n, slash[0]));
-    const folder = folderAt >= 0 ? ordered[folderAt] : void 0;
-    const childAt = folder?.children?.findIndex((n) => sameName(n, slash[1])) ?? -1;
-    const child = childAt >= 0 ? folder?.children?.[childAt] : void 0;
-    if (folder && child) return { node: child, topIndex: folderAt, childIndex: childAt };
+  const parts = query.split(/[/\\]/).filter(Boolean);
+  const files = presetHits(menuOrder(presets));
+  const path3 = parts.join("/").toLowerCase();
+  const exact = files.find((hit) => hit.node.relative.toLowerCase() === path3);
+  if (exact) return exact;
+  if (parts.length > 1) {
+    const rows2 = [];
+    let nodes = menuOrder(presets);
+    for (const [level, part] of parts.entries()) {
+      const kind = level === parts.length - 1 ? "file" : "folder";
+      const at = nodes.findIndex((node2) => node2.kind === kind && sameName(node2, part));
+      const node = nodes[at];
+      if (!node) break;
+      rows2.push(level > 0 ? at + 1 : at);
+      if (kind === "file") return { node, rows: rows2 };
+      nodes = node.children ?? [];
+    }
     return { error: `no preset ${query}` };
   }
-  const hits = [];
-  ordered.forEach((node, topIndex) => {
-    if (node.kind === "file" && sameName(node, query)) hits.push({ node, topIndex, childIndex: -1 });
-    node.children?.forEach((child, childIndex) => {
-      if (sameName(child, query)) hits.push({ node: child, topIndex, childIndex });
-    });
-  });
+  const hits = files.filter((hit) => sameName(hit.node, query));
   if (hits.length === 1) return hits[0];
   if (hits.length === 0) return { error: `no preset named ${query}` };
   return { error: `preset name ${query} matches ${hits.length} files; pass folder/name` };
 }
 function readModeFile(path3) {
-  if (!(0, import_node_fs5.existsSync)(path3)) {
+  if (!(0, import_node_fs6.existsSync)(path3)) {
     return {
       path: path3,
       exists: false,
@@ -31830,7 +31921,7 @@ function readModeFile(path3) {
   const freq = Number(iniValue(text, "DevMD", "SFreq"));
   const dev = Number(iniValue(text, "DevMD", "DevID"));
   const tetrad = channelTetrad(mgen);
-  const modified = (0, import_node_fs5.statSync)(path3).mtime.toISOString();
+  const modified = (0, import_node_fs6.statSync)(path3).mtime.toISOString();
   return {
     path: path3,
     exists: true,
@@ -31850,11 +31941,57 @@ function readModeFile(path3) {
   };
 }
 
-// packages/mcp-server/src/tools/host-plugin.ts
+// packages/mcp-server/src/preset-list.ts
+var import_promises2 = require("node:timers/promises");
 var VK_RETURN = 13;
 var VK_ESCAPE = 27;
 var VK_DOWN = 40;
 var VK_HOME = 36;
+function listHandles(windows) {
+  const tops = Array.isArray(windows["windows"]) ? windows["windows"] : [];
+  return tops.filter((win) => String(win["className"] ?? "").startsWith("FLesWnd")).map((win) => String(win["hwnd"] ?? ""));
+}
+function openDepth(panel, remembered = 0) {
+  const depth = panel["presetDepth"];
+  return typeof depth === "number" ? depth : remembered;
+}
+async function pressPreset(bridge, hwnd, rows2, depth = 0, settleMs = 400) {
+  let presses = 0;
+  let list = hwnd;
+  let windows = {};
+  const path3 = [...Array(depth).fill(0), ...rows2];
+  for (let level = 0; level < path3.length; level += 1) {
+    const row = path3[level];
+    const now = Math.abs(depth - level);
+    const before = listHandles(await bridge.hostWindows());
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      await bridge.hostKey({ hwnd: list, vk: VK_HOME });
+      if (row > 0) await bridge.hostKey({ hwnd: list, vk: VK_DOWN, times: row });
+      await bridge.hostKey({ hwnd: list, vk: VK_RETURN });
+      presses += row + 2;
+      await (0, import_promises2.setTimeout)(settleMs);
+      windows = await bridge.hostWindows();
+      if (!listHandles(windows).includes(list) || windows["modal"]) break;
+    }
+    if (listHandles(windows).includes(list)) {
+      await bridge.hostKey({ hwnd: list, vk: VK_ESCAPE });
+      return { error: "the preset list stayed open, so the keys did not land and the list was closed", presses, windows, depth: now };
+    }
+    if (level === path3.length - 1) break;
+    let next;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      next = listHandles(windows).find((handle) => !before.includes(handle));
+      if (next) break;
+      await (0, import_promises2.setTimeout)(settleMs);
+      windows = await bridge.hostWindows();
+    }
+    if (!next) return { error: "the preset folder did not open its list", presses, windows, depth: now };
+    list = next;
+  }
+  return { error: null, presses, windows, depth: rows2.length - 1 };
+}
+
+// packages/mcp-server/src/tools/host-plugin.ts
 var CMD_DEVICE = 102;
 var CMD_PRESET = 145;
 var CMD_FORCED = 32959;
@@ -31871,8 +32008,8 @@ function modalOf(raw) {
   const modal = raw["modal"];
   return modal && typeof modal === "object" ? modal : null;
 }
-async function sleep(ms) {
-  await new Promise((resolve7) => setTimeout(resolve7, ms));
+async function sleep3(ms) {
+  await new Promise((resolve8) => setTimeout(resolve8, ms));
 }
 async function hostSignal(record2, allowRecent = false) {
   const samples = [];
@@ -31883,14 +32020,14 @@ async function hostSignal(record2, allowRecent = false) {
     const status = asRecord2(await record2.bridge.hostStatus());
     const word = deviceWord(status);
     const running = deviceRunningOf(word);
-    const caption = String(status["page"] ?? "");
+    const caption2 = String(status["page"] ?? "");
     const bar = String(status["status"] ?? "");
     const hwnd = String(status["pageHwnd"] ?? "");
     const frame = String(status["signalFrame"] ?? "");
     const titles = Array.isArray(status["texts"]) ? status["texts"].filter((row) => /^WAL_/i.test(String(row?.className ?? ""))).map((row) => String(row.text ?? "").toLowerCase()) : [];
-    const emulation = /^emulation$/i.test(caption) || titles.includes("emulation");
+    const emulation = /^emulation$/i.test(caption2) || titles.includes("emulation");
     const preset = record2.emulationPreset && /total file time/i.test(bar) && titles.includes(record2.emulationPreset.toLowerCase()) ? record2.emulationPreset : null;
-    const sample = { caption, bar, hwnd, running, frame, emulation, preset };
+    const sample = { caption: caption2, bar, hwnd, running, frame, emulation, preset };
     samples.push(sample);
     if (status["alive"] !== true || status["responsive"] === false || Array.isArray(status["dialogs"]) && status["dialogs"].length > 0) break;
     if (running === false || /wait for data|end of (the )?file/i.test(bar)) break;
@@ -31899,9 +32036,9 @@ async function hostSignal(record2, allowRecent = false) {
       return { confirmed: true, evidence: "recent-live-waveform", observedAt: recent.at, samples };
     }
     const next = /* @__PURE__ */ new Map();
-    for (const name of (0, import_node_fs6.readdirSync)(record2.exeDir).filter((leaf) => /^osc\d+\.tmp$/i.test(leaf))) {
+    for (const name of (0, import_node_fs7.readdirSync)(record2.exeDir).filter((leaf) => /^osc\d+\.tmp$/i.test(leaf))) {
       try {
-        const file = (0, import_node_fs6.statSync)((0, import_node_path8.join)(record2.exeDir, name));
+        const file = (0, import_node_fs7.statSync)((0, import_node_path9.join)(record2.exeDir, name));
         if (file.isFile() && file.mtimeMs >= record2.openedAt) next.set(name, file.size);
       } catch {
       }
@@ -31926,11 +32063,15 @@ async function hostSignal(record2, allowRecent = false) {
       }
     }
     if (attempt >= 2 && running !== true && !emulation && !preset && next.size === 0) break;
-    await sleep(300);
+    await sleep3(300);
   }
   return { confirmed: false, reason: "No advancing recording or live waveform was observed.", samples };
 }
 var RUN_MODE = /run device in selected mode/i;
+var LIVE_RECORDING = /record time available/i;
+function stopFailure(decision) {
+  return decision.commandError ?? decision.reason ?? (decision.modal ? "a dialog opened" : null);
+}
 function deviceRunningOf(word) {
   if (word.deviceSlot !== "present" || word.devicePointer === null) return null;
   if (word.devicePointer === 0) return false;
@@ -31993,8 +32134,8 @@ var registerHostPluginTools = (server, drivers) => {
       noteDevice(record2, raw);
       deviceRunning = deviceRunningOf(word);
       const windows = asRecord2(await record2.bridge.hostWindows());
-      const rows = Array.isArray(windows["texts"]) ? windows["texts"] : [];
-      const next = rows.map((row) => String(row["text"] ?? "")).filter((text) => text.length > 0);
+      const rows2 = Array.isArray(windows["texts"]) ? windows["texts"] : [];
+      const next = rows2.map((row) => String(row["text"] ?? "")).filter((text) => text.length > 0);
       if (next.length > 0) texts = next;
       if (deviceRunning === true) {
         return { ok: true, reason: "", page, status, texts, ...word, deviceRunning };
@@ -32002,9 +32143,99 @@ var registerHostPluginTools = (server, drivers) => {
       const why = startRefusal(page, status, texts);
       if (why === null) return { ok: true, reason: "", page, status, texts, ...word, deviceRunning };
       reason = why;
-      await sleep(400);
+      await sleep3(400);
     }
     return { ok: false, reason, page, status, texts, ...word, deviceRunning };
+  }
+  async function stopRunning(record2) {
+    const byPreset = record2.presetStarted === true;
+    return await stopDevice({
+      wasRunning: record2.running === true || byPreset,
+      hooks: {
+        async send() {
+          const raw = asRecord2(await record2.bridge.hostCommand({ command: CMD_DEVICE }));
+          for (let i = 0; raw["pending"] === true && i < 40; i++) {
+            if (asRecord2(await record2.bridge.hostStatus())["responsive"] !== false) break;
+            await sleep3(250);
+          }
+          const panel = asRecord2(raw["panel"]);
+          return {
+            modal: modalOf(raw),
+            panelHwnd: panel["hwnd"] ? String(panel["hwnd"]) : "",
+            sent: raw["sent"] !== false,
+            error: raw["sent"] === false ? String(raw["error"] ?? "the command was not sent") : "",
+            raw
+          };
+        },
+        async running() {
+          const status = asRecord2(await record2.bridge.hostStatus());
+          const running = noteDevice(record2, status).running;
+          return byPreset && running === false ? null : running;
+        },
+        async closePanel(hwnd) {
+          await record2.bridge.hostKey({ hwnd, vk: VK_ESCAPE });
+        },
+        sleep: sleep3
+      }
+    });
+  }
+  async function stopEmulationFirst(record2) {
+    if (record2.running !== true && !record2.presetStarted) return { stoppedFirst: false, error: null, modal: null };
+    const status = asRecord2(await record2.bridge.hostStatus());
+    if (LIVE_RECORDING.test(String(status["status"] ?? ""))) return { stoppedFirst: false, error: null, modal: null };
+    const decision = await stopRunning(record2);
+    const why = stopFailure(decision);
+    if (why) return { stoppedFirst: false, error: `the running emulation was not stopped: ${why}`, modal: decision.modal };
+    record2.running = false;
+    record2.presetStarted = false;
+    if (decision.stopped) {
+      record2.stopReason = "device-stop";
+      record2.stoppedByUser = true;
+    }
+    await sleep3(400);
+    return { stoppedFirst: decision.stopped, error: null, modal: null };
+  }
+  async function startInstrument(record2, channels) {
+    const refuse = (reason, more2 = {}) => ({ ok: false, reason, ...more2 });
+    const { running } = noteDevice(record2, asRecord2(await record2.bridge.hostStatus()));
+    if (running === true || record2.presetStarted) return refuse("a device is already running. Call device_stop first. The start command was not sent");
+    const opened = asRecord2(await record2.bridge.hostCommand({ command: CMD_DEVICE }));
+    const panel = asRecord2(opened["panel"]);
+    if (opened["sent"] === false) return refuse(String(opened["error"] ?? "the start panel was not opened"), { sent: false });
+    if (panel["deviceBar"] !== true) {
+      const modal = modalOf(opened);
+      if (!modal && (await readPluginModules(record2)).length > 0) {
+        return refuse("a plugin was loaded while no device was running, and its empty oscillogram blocks the start. Do not close that tab: the program crashes at the next start. Call host_close, open a new session, start the device and load the plugin after that", { modal });
+      }
+      return refuse("the start panel did not open, so no device was started", { modal });
+    }
+    const sent = asRecord2(await record2.bridge.hostDeviceCommand({ apply: true, source: "device", channels, cycling: false }));
+    let raw = {};
+    let seen = false;
+    for (let attempt = 0; sent["sent"] === true && attempt < 10; attempt++) {
+      raw = asRecord2(await record2.bridge.hostStatus());
+      seen = noteDevice(record2, raw).running;
+      if (seen === true && LIVE_RECORDING.test(String(raw["status"] ?? ""))) break;
+      await sleep3(400);
+    }
+    const status = String(raw["status"] ?? "");
+    const more = { confirmedBy: "command", command: sent["command"] ?? null, page: raw["page"] ?? null, status, ...deviceWord(raw), deviceRunning: seen };
+    if (seen === true && /total file time/i.test(status)) {
+      const decision = await stopRunning(record2);
+      const { modal } = decision;
+      const why = stopFailure(decision);
+      if (why) {
+        return refuse(
+          `the program chose Software Emulator and it was not stopped: ${why}. Call device_stop before starting again`,
+          { ...more, modal }
+        );
+      }
+      record2.running = false;
+      return refuse("the program chose Software Emulator, because this window used it before, and it was stopped. preset_load chooses the instrument in this window, or call host_open with another session and start the device there", { ...more, deviceRunning: false, modal });
+    }
+    if (seen === true) return { ok: true, reason: "", ...more };
+    if (panel["hwnd"]) await record2.bridge.hostKey({ hwnd: String(panel["hwnd"]), vk: VK_ESCAPE });
+    return refuse(sent["sent"] === true ? `the device did not start. status: ${status || "(empty)"}` : String(sent["error"] ?? "the device-start command was not sent"), more);
   }
   server.registerTool(
     "host_open",
@@ -32041,10 +32272,11 @@ var registerHostPluginTools = (server, drivers) => {
     "host_close",
     {
       title: "Close this plugin host",
-      description: "Close the Oscilloscope this session opened and verify process exit. A Save question is answered No. With modulePath, report whether the module was observed loaded before exit.",
+      description: "Close the Oscilloscope this session opened and verify process exit. Changes to an opened file are not saved. A recording that is in no file, such as a capture from an instrument, keeps the window and the session open: closed is false and unsaved has the question. Save it, or ask the user before passing discard true. With modulePath, report whether the module was observed loaded before exit.",
       inputSchema: {
         session: sessionArg,
-        modulePath: external_exports.string().optional().describe("Full path of the plugin module to observe.")
+        modulePath: external_exports.string().optional().describe("Full path of the plugin module to observe."),
+        discard: external_exports.boolean().optional().describe("Close and lose a recording that is in no file. Default false.")
       },
       annotations: { title: "Close this plugin host", readOnlyHint: false, destructiveHint: true, openWorldHint: false }
     },
@@ -32053,7 +32285,10 @@ var registerHostPluginTools = (server, drivers) => {
         const session = sessionName(args.session);
         const modulePath = args.modulePath === void 0 ? void 0 : fullModulePath(args.modulePath);
         const before = modulePath ? await observeModule(hosts().require(session), modulePath) : null;
-        const closed = await hosts().close(session);
+        const closed = await hosts().close(session, { discard: args.discard ?? false });
+        if (closed.unsaved) {
+          return ok({ session, ...closed, error: `Oscilloscope stays open: ${closed.unsaved} Save the recording, or pass discard true to lose it.` });
+        }
         const release = modulePath && before ? moduleRelease(closed.pid, modulePath, before, {
           loaded: null,
           alive: closed.processExited === true ? false : null,
@@ -32069,7 +32304,7 @@ var registerHostPluginTools = (server, drivers) => {
     "device_start",
     {
       title: "Start the emulator or the device",
-      description: 'Play the open file in Software Emulator using the same start action as the green check button. source defaults to emulator. channels is 1, 2, 4, or 8. cycling defaults to true. ok is true when the device reports that it is running, or when the Emulation tab is showing and the status is "Run device in selected mode". pixel true is the old painted-label click and is not the default.',
+      description: 'Play the open file in Software Emulator using the same start action as the green check button. source "device" starts the connected instrument. In a window that already used the emulator it is refused, and the reason names the way out. source defaults to emulator. channels is 1, 2, 4, or 8. cycling defaults to true. Emulation that this session started is stopped first. ok is true when the device reports that it is running, or when the Emulation tab is showing and the status is "Run device in selected mode".',
       inputSchema: {
         session: sessionArg,
         source: external_exports.enum(["emulator", "device"]).optional().describe("Default emulator."),
@@ -32077,8 +32312,7 @@ var registerHostPluginTools = (server, drivers) => {
         useOpenFile: external_exports.boolean().optional().describe("Emulate the current tab instead of opening mwf again."),
         channels: external_exports.union([external_exports.literal(1), external_exports.literal(2), external_exports.literal(4), external_exports.literal(8)]),
         cycling: external_exports.boolean().optional().describe("Emulator only. Default true, so the file repeats."),
-        sampleRateHz: external_exports.number().optional().describe("Recorded on the result. The start panel cannot set it."),
-        pixel: external_exports.boolean().optional().describe("Use the painted green-check click. Default false.")
+        sampleRateHz: external_exports.number().optional().describe("Recorded on the result. The start panel cannot set it.")
       },
       annotations: { title: "Start the emulator or the device", readOnlyHint: false, destructiveHint: false, openWorldHint: false }
     },
@@ -32099,15 +32333,20 @@ var registerHostPluginTools = (server, drivers) => {
         record2.emulationPreset = void 0;
         const source = args.source ?? "emulator";
         record2.lastSignal = void 0;
-        if (source === "emulator" && !args.useOpenFile) {
-          if (!args.mwf) return fail("emulator start needs mwf, an absolute path of a .mwf file");
-          const opened = asRecord2(await record2.bridge.hostOpenFile({ path: args.mwf }));
+        const mwf = source === "emulator" && !args.useOpenFile ? args.mwf ?? "" : null;
+        if (mwf === "") return fail("emulator start needs mwf, an absolute path of a .mwf file");
+        const { stoppedFirst, ...stop } = await stopEmulationFirst(record2);
+        if (stop.error) {
+          return ok({ ok: false, reason: `${stop.error}. The start command was not sent`, modal: stop.modal, session: record2.name, pid: record2.pid });
+        }
+        if (mwf !== null) {
+          const opened = await openRecording(record2.bridge, mwf);
           if (opened["ok"] !== true) {
             return ok({ ...opened, step: "open-file", source, retried: false });
           }
         }
         const cycling = source === "emulator" ? args.cycling ?? true : false;
-        const started = args.pixel === true ? asRecord2(await record2.bridge.hostDevice({ source, channels: args.channels, cycling })) : await (async () => {
+        const started = source === "device" ? await startInstrument(record2, args.channels) : await (async () => {
           const sent = asRecord2(await record2.bridge.hostDeviceCommand({
             apply: true,
             source,
@@ -32149,8 +32388,10 @@ var registerHostPluginTools = (server, drivers) => {
           ok: started["ok"] === true
         };
         record2.running = started["ok"] === true ? true : record2.running;
+        if (started["ok"] === true) record2.presetStarted = false;
         return ok({
           ...started,
+          stoppedFirst,
           session: record2.name,
           pid: record2.pid,
           sampleRateHz: args.sampleRateHz ?? null
@@ -32178,30 +32419,7 @@ var registerHostPluginTools = (server, drivers) => {
         const before = modulePath ? await observeModule(record2, modulePath) : null;
         const armedHere = (record2.running === true || record2.sawRunning) && record2.stopReason == null;
         if (armedHere) record2.stopReason = "device-stop";
-        const decision = await stopDevice({
-          wasRunning: record2.running === true,
-          hooks: {
-            async send() {
-              const raw = asRecord2(await record2.bridge.hostCommand({ command: CMD_DEVICE }));
-              const panel = asRecord2(raw["panel"]);
-              return {
-                modal: modalOf(raw),
-                panelHwnd: panel["hwnd"] ? String(panel["hwnd"]) : "",
-                sent: raw["sent"] !== false,
-                error: raw["sent"] === false ? String(raw["error"] ?? "the command was not sent") : "",
-                raw
-              };
-            },
-            async running() {
-              const status = asRecord2(await record2.bridge.hostStatus());
-              return noteDevice(record2, status).running;
-            },
-            async closePanel(hwnd) {
-              await record2.bridge.hostKey({ hwnd, vk: VK_ESCAPE });
-            },
-            sleep
-          }
-        });
+        const decision = await stopRunning(record2);
         const attempts = decision.attempts;
         const retried = attempts > 1;
         if (!decision.stopped) {
@@ -32211,7 +32429,7 @@ var registerHostPluginTools = (server, drivers) => {
         if (modulePath && before) {
           let after = await observeModule(record2, modulePath);
           for (let retry = 0; retry < 5 && decision.stopped && before.loaded === true && after.alive !== false && !(after.loaded === false && after.responsive === true); retry++) {
-            await sleep(150);
+            await sleep3(150);
             after = await observeModule(record2, modulePath);
           }
           release = moduleRelease(record2.pid, modulePath, before, after, decision.stopped);
@@ -32237,6 +32455,7 @@ var registerHostPluginTools = (server, drivers) => {
         if (decision.modal && !decision.stopped) {
           return ok({ ...decision.raw, session: record2.name, wasRunning: null, attempts, retried, release });
         }
+        record2.presetStarted = false;
         if (!decision.stopped) {
           record2.running = false;
           return ok({
@@ -32282,10 +32501,10 @@ var registerHostPluginTools = (server, drivers) => {
     async (args) => {
       try {
         const record2 = hosts().require(sessionName(args.session));
-        const local = process.env["LOCALAPPDATA"] ? (0, import_node_path8.join)(process.env["LOCALAPPDATA"], "USB Oscilloscope v5", "Presets", "LastMode.upc") : "";
+        const local = process.env["LOCALAPPDATA"] ? (0, import_node_path9.join)(process.env["LOCALAPPDATA"], "USB Oscilloscope v5", "Presets", "LastMode.upc") : "";
         const files = [
-          readModeFile((0, import_node_path8.join)(record2.exeDir, "Presets", "LastMode.upc")),
-          readModeFile((0, import_node_path8.join)(record2.exeDir, "LastMode.upc")),
+          readModeFile((0, import_node_path9.join)(record2.exeDir, "Presets", "LastMode.upc")),
+          readModeFile((0, import_node_path9.join)(record2.exeDir, "LastMode.upc")),
           ...local ? [readModeFile(local)] : []
         ].map((file) => ({
           ...file,
@@ -32347,6 +32566,7 @@ var registerHostPluginTools = (server, drivers) => {
           });
         }
         const sent = asRecord2(await record2.bridge.hostCommand({ command: CMD_FORCED }));
+        if (sent["sent"] === false) return fail(String(sent["error"] ?? "forced emulation mode was not sent"));
         record2.emulation = args.action;
         return ok({
           ...sent,
@@ -32383,7 +32603,7 @@ var registerHostPluginTools = (server, drivers) => {
     "preset_load",
     {
       title: "Load a preset",
-      description: "Open Load user preset (command 145, Alt+L) and choose the file by its name or caption. A folder preset is folder/name. A dialog is returned as text. This sends Down and Enter; if a plugin call drops those keys, the dialog is closed and the result says so.",
+      description: "Open Load user preset (command 145, Alt+L) and choose the file by its name or caption. A folder preset is folder/name, up to three folders deep. Emulation that this session started is stopped first. loaded is null when the preset was not loaded: error says why and modal is the dialog on screen. This sends Down and Enter; if a plugin call drops those keys, the list is closed and the result says so.",
       inputSchema: {
         session: sessionArg,
         name: external_exports.string().describe("File stem, caption, or folder/name.")
@@ -32396,47 +32616,50 @@ var registerHostPluginTools = (server, drivers) => {
         const listed = listPresets(record2.exeDir);
         const hit = findPreset(listed.presets, args.name);
         if ("error" in hit) return fail(hit.error);
+        const notLoaded = (error2, modal2, more = {}) => ok({ session: record2.name, loaded: null, name: hit.node.relative, modal: modal2, error: error2, ...more });
+        await hosts().refresh(record2);
+        if (record2.state === "crashed") return notLoaded("Oscilloscope has exited", null, { state: "crashed", crash: record2.crash });
+        const before = modalOf(asRecord2(await record2.bridge.hostWindows()));
+        if (before) return notLoaded("a dialog was already open, so no command was sent. Answer it with ui_modal_list and ui_modal_click, then load the preset again", before);
+        const { stoppedFirst, ...stop } = await stopEmulationFirst(record2);
+        if (stop.error) return notLoaded(`${stop.error}. The preset list was not opened`, stop.modal);
         record2.emulationPreset = void 0;
         const opened = asRecord2(await record2.bridge.hostCommand({ command: CMD_PRESET }));
-        if (modalOf(opened)) return ok({ ...opened, session: record2.name, loaded: hit.node.relative, retried: false });
+        if (opened["sent"] === false) return notLoaded(String(opened["error"] ?? "the preset list was not opened"), null, { stoppedFirst });
         const panel = asRecord2(opened["panel"]);
         const hwnd = String(panel["hwnd"] ?? "");
+        const early = modalOf(opened);
+        if (early) {
+          if (hwnd) await record2.bridge.hostKey({ hwnd, vk: VK_ESCAPE });
+          return notLoaded("a dialog opened instead of the preset list, so no preset was chosen", early, { stoppedFirst });
+        }
         if (!hwnd) return fail("Load user preset did not open a list");
-        const pressed = await pressPreset(record2, hwnd, hit.topIndex, hit.childIndex);
-        await sleep(400);
-        let after = asRecord2(await record2.bridge.hostWindows());
-        let still = stillPreset(after, hwnd);
-        if (still && !modalOf(after)) {
-          await pressPreset(record2, hwnd, hit.topIndex, hit.childIndex);
-          await sleep(400);
-          after = asRecord2(await record2.bridge.hostWindows());
-          still = stillPreset(after, hwnd);
-        }
-        if (still) {
-          await record2.bridge.hostKey({ hwnd, vk: VK_ESCAPE });
-          return ok({
-            session: record2.name,
-            loaded: null,
-            name: hit.node.relative,
-            modal: modalOf(after),
-            error: "the preset list stayed open, so the keys did not land and the list was closed"
-          });
-        }
+        const pressed = await pressPreset(record2.bridge, hwnd, hit.rows, openDepth(panel, record2.presetDepth));
+        record2.presetDepth = pressed.depth;
+        if (pressed.error) return notLoaded(pressed.error, modalOf(pressed.windows), { stoppedFirst });
         const reply = await answerDeviceType(record2.bridge);
-        if (reply.clicked) {
-          await sleep(400);
-          after = asRecord2(await record2.bridge.hostWindows());
+        if (reply.clicked) await sleep3(400);
+        const modal = modalOf(asRecord2(await record2.bridge.hostWindows()));
+        if (modal) {
+          record2.running = false;
+          return notLoaded(
+            `the preset was chosen and the program answered with a dialog: ${staticDialogText(modal).replace(/\s+/g, " ")}`,
+            modal,
+            { dialogs: reply.dialogs, stoppedFirst }
+          );
         }
-        if (record2.emulation === "on" && !modalOf(after)) {
+        record2.presetStarted = true;
+        if (record2.emulation === "on") {
           record2.emulationPreset = hit.node.relative.split(/[\\/]/).at(-1);
         }
         return ok({
           session: record2.name,
           loaded: hit.node.relative,
           caption: hit.node.caption,
-          modal: modalOf(after),
+          modal: null,
           dialogs: reply.dialogs,
-          presses: pressed
+          stoppedFirst,
+          presses: pressed.presses
         });
       } catch (err) {
         return fail(err instanceof Error ? err.message : String(err));
@@ -32512,13 +32735,22 @@ var registerHostPluginTools = (server, drivers) => {
         const want = String(plugin["path"]);
         const before = await readPluginModules(record2);
         let sent = asRecord2(await record2.bridge.hostCommand({ command: commandId }));
+        if (sent["sent"] === false) {
+          return ok({
+            session: record2.name,
+            pid: record2.pid,
+            loaded: false,
+            commandSent: false,
+            reason: String(sent["error"] ?? "the command was not sent")
+          });
+        }
         let after = await readPluginModules(record2);
         let appeared = newPaths(before, after);
         let retried = false;
         if (appeared.length > 0 && !appeared.some((path3) => sameModulePath(path3, want))) {
           return fail(`command ${commandId} loaded ${appeared.join(", ")} instead of ${want}`);
         }
-        const quiet = appeared.length === 0 && !sameLoaded(after, want) && !modalOf(sent) && !asRecord2(sent["panel"])["hwnd"];
+        const quiet = appeared.length === 0 && !sameLoaded(after, want) && !modalOf(sent) && !asRecord2(sent["panel"])["hwnd"] && sent["pending"] !== true;
         if (quiet && args.retryQuiet !== false) {
           retried = true;
           sent = asRecord2(await record2.bridge.hostCommand({ command: commandId }));
@@ -32540,6 +32772,7 @@ var registerHostPluginTools = (server, drivers) => {
           menuOpened,
           loaded: modules.length > 0,
           commandSent: true,
+          pending: sent["pending"] === true,
           modules,
           loadedInstead: appeared.filter((path3) => !sameModulePath(path3, want)),
           modal: modalOf(sent),
@@ -32914,19 +33147,15 @@ var registerHostPluginTools = (server, drivers) => {
     "device_confirm",
     {
       title: "Confirm the start panel",
-      description: 'Start the device with the current settings, just like the green check button. ok is true when the device reports that it is running, or when the Emulation tab is showing and the status is "Run device in selected mode". pixel true clicks the painted green check and is not the default.',
+      description: 'Start the device with the current settings, just like the green check button. ok is true when the device reports that it is running, or when the Emulation tab is showing and the status is "Run device in selected mode".',
       inputSchema: {
-        session: sessionArg,
-        pixel: external_exports.boolean().optional().describe("Click the painted green check. Default false.")
+        session: sessionArg
       },
       outputSchema: {
         ok: external_exports.boolean(),
         confirmedBy: external_exports.string(),
         session: external_exports.string().optional(),
         pid: external_exports.number().optional(),
-        source: external_exports.string().optional(),
-        channels: external_exports.number().optional(),
-        cycling: external_exports.boolean().optional(),
         page: external_exports.string().optional(),
         status: external_exports.string().optional(),
         deviceSlot: external_exports.string().nullable().optional(),
@@ -32945,9 +33174,9 @@ var registerHostPluginTools = (server, drivers) => {
         if (record2.state === "crashed") {
           return ok({ ok: false, confirmedBy: "crashed", error: "Oscilloscope has exited", session: record2.name, crash: record2.crash });
         }
-        if (args.pixel === true) {
-          const confirmed = asRecord2(await record2.bridge.hostDeviceConfirm());
-          return ok({ session: record2.name, pid: record2.pid, ...confirmed });
+        const stop = await stopEmulationFirst(record2);
+        if (stop.error) {
+          return ok({ ok: false, confirmedBy: "not-sent", error: `${stop.error}. The start command was not sent`, session: record2.name, pid: record2.pid });
         }
         const sent = asRecord2(await record2.bridge.hostDeviceCommand({ apply: false }));
         if (sent["sent"] !== true) {
@@ -33194,8 +33423,8 @@ var registerHostPluginTools = (server, drivers) => {
           word = deviceWord(status);
           flags = noteDevice(record2, status);
           const windows = asRecord2(await record2.bridge.hostWindows());
-          const rows = Array.isArray(windows["texts"]) ? windows["texts"] : [];
-          const next = rows.map((row) => String(row["text"] ?? "")).filter((text) => text.length > 0);
+          const rows2 = Array.isArray(windows["texts"]) ? windows["texts"] : [];
+          const next = rows2.map((row) => String(row["text"] ?? "")).filter((text) => text.length > 0);
           if (next.length > 0) texts = next;
           const data2 = flags.sawData && flags.running === true;
           const stopped2 = flags.stopReason != null;
@@ -33203,7 +33432,7 @@ var registerHostPluginTools = (server, drivers) => {
           if ((until === "end" || until === "either") && fileEnd2 && endedAt === null) endedAt = Date.now() - started;
           if ((until === "data" || until === "either") && data2) break;
           if ((until === "end" || until === "either") && stopped2) break;
-          await sleep(400);
+          await sleep3(400);
         }
         const waitedMs = Date.now() - started;
         const data = flags.sawData && flags.running === true;
@@ -33256,39 +33485,14 @@ var registerHostPluginTools = (server, drivers) => {
     }
   );
 };
-async function pressPreset(record2, hwnd, topIndex, childIndex) {
-  let presses = 0;
-  await record2.bridge.hostKey({ hwnd, vk: VK_HOME });
-  presses += 1;
-  if (topIndex > 0) {
-    await record2.bridge.hostKey({ hwnd, vk: VK_DOWN, times: topIndex });
-    presses += topIndex;
-  }
-  await record2.bridge.hostKey({ hwnd, vk: VK_RETURN });
-  presses += 1;
-  if (childIndex >= 0) {
-    await sleep(200);
-    if (childIndex > 0) {
-      await record2.bridge.hostKey({ hwnd, vk: VK_DOWN, times: childIndex });
-      presses += childIndex;
-    }
-    await record2.bridge.hostKey({ hwnd, vk: VK_RETURN });
-    presses += 1;
-  }
-  return presses;
-}
-function stillPreset(windows, hwnd) {
-  const tops = Array.isArray(windows["windows"]) ? windows["windows"] : [];
-  return tops.some((win) => String(win["hwnd"]) === hwnd);
-}
 function findPlugin(listed, query) {
   const plugins = Array.isArray(listed["plugins"]) ? listed["plugins"] : [];
   const q = query.trim().toLowerCase();
   const hits = q ? plugins.filter((plugin) => {
     const name = String(plugin["name"] ?? "").toLowerCase();
     const relative = String(plugin["relative"] ?? "").toLowerCase();
-    const caption = String(plugin["caption"] ?? "").toLowerCase();
-    return [name, relative, caption, relative.replace(/\.(dll|pls|plc)$/i, ""), name.replace(/\.(dll|pls|plc)$/i, "")].includes(q) || sameModulePath(String(plugin["path"] ?? ""), q);
+    const caption2 = String(plugin["caption"] ?? "").toLowerCase();
+    return [name, relative, caption2, relative.replace(/\.(dll|pls|plc)$/i, ""), name.replace(/\.(dll|pls|plc)$/i, "")].includes(q) || sameModulePath(String(plugin["path"] ?? ""), q);
   }) : [];
   if (hits.length !== 1) {
     throw new Error(hits.length === 0 ? `no plugin named ${query}` : `plugin name ${query} matches ${hits.length} modules`);
@@ -33329,21 +33533,21 @@ function recentFiles(root, since) {
     if (depth > 2 || out.length > 40) return;
     let entries = [];
     try {
-      entries = (0, import_node_fs6.readdirSync)(dir);
+      entries = (0, import_node_fs7.readdirSync)(dir);
     } catch {
       return;
     }
     for (const entry of entries) {
-      const path3 = (0, import_node_path8.join)(dir, entry);
+      const path3 = (0, import_node_path9.join)(dir, entry);
       let st;
       try {
-        st = (0, import_node_fs6.statSync)(path3);
+        st = (0, import_node_fs7.statSync)(path3);
       } catch {
         continue;
       }
       if (st.isDirectory()) walk(path3, depth + 1);
       else if (st.mtimeMs >= since - 1e3 && st.size < 2e6 && !entry.toLowerCase().endsWith(".dll")) {
-        if ((0, import_node_fs6.existsSync)(path3)) out.push(path3);
+        if ((0, import_node_fs7.existsSync)(path3)) out.push(path3);
       }
     }
   };
@@ -33526,17 +33730,17 @@ function errMsg3(e) {
 }
 
 // packages/mcp-server/src/oscillogram-index.ts
-var import_node_fs7 = require("node:fs");
+var import_node_fs8 = require("node:fs");
 var import_node_os3 = require("node:os");
-var import_node_path9 = require("node:path");
+var import_node_path10 = require("node:path");
 var DEFAULT_LIMIT = 25;
 var MAX_LIMIT = 100;
 var V1_INDEX_NOTICE = "This index is version 1. It has no bookmarks, marker bounds, script, or panel. Rebuild it with npm run index:oscillograms in @i-scope/mcp-server.";
 function oscillogramIndexPath(env = process.env) {
   const override = env["ISCOPE_OSCILLOGRAM_INDEX"]?.trim();
   if (override) return override;
-  const base = env["LOCALAPPDATA"]?.trim() || (0, import_node_path9.join)((0, import_node_os3.homedir)(), "AppData", "Local");
-  return (0, import_node_path9.join)(base, "iScope", "oscillogram-index.json");
+  const base = env["LOCALAPPDATA"]?.trim() || (0, import_node_path10.join)((0, import_node_os3.homedir)(), "AppData", "Local");
+  return (0, import_node_path10.join)(base, "iScope", "oscillogram-index.json");
 }
 function isFullRecord(file) {
   if (!file || typeof file !== "object") return false;
@@ -33544,12 +33748,12 @@ function isFullRecord(file) {
   return typeof row.path === "string" && typeof row.sampleRate === "number" && typeof row.channels === "number" && typeof row.durationSec === "number" && Array.isArray(row.channelList) && Array.isArray(row.markers) && Array.isArray(row.bookmarks) && Array.isArray(row.descriptions) && Array.isArray(row.fields);
 }
 function loadOscillogramIndex(file) {
-  if (!(0, import_node_fs7.existsSync)(file)) {
+  if (!(0, import_node_fs8.existsSync)(file)) {
     throw new Error(`Oscillogram index is missing at ${file}`);
   }
   let parsed;
   try {
-    parsed = JSON.parse((0, import_node_fs7.readFileSync)(file, "utf8"));
+    parsed = JSON.parse((0, import_node_fs8.readFileSync)(file, "utf8"));
   } catch {
     throw new Error(`Oscillogram index at ${file} is not JSON`);
   }
@@ -33689,12 +33893,12 @@ var registerOscFindTools = (server) => {
 };
 
 // packages/mcp-server/src/tools/osc-meta.ts
-var import_node_path11 = require("node:path");
+var import_node_path12 = require("node:path");
 
 // packages/mcp-server/src/mwf-meta.ts
 var import_node_child_process2 = require("node:child_process");
-var import_node_fs8 = require("node:fs");
-var import_node_path10 = require("node:path");
+var import_node_fs9 = require("node:fs");
+var import_node_path11 = require("node:path");
 var MwfError = class extends Error {
   constructor(message) {
     super(message);
@@ -33717,7 +33921,7 @@ function mwfReaderScript() {
   return resolveMwfReader({
     startDir: __dirname,
     envPath: process.env["ISCOPE_MWF_READER"],
-    exists: import_node_fs8.existsSync
+    exists: import_node_fs9.existsSync
   });
 }
 function resolveMwfReader(options) {
@@ -33727,13 +33931,13 @@ function resolveMwfReader(options) {
     return fromEnv;
   }
   const candidates = [
-    (0, import_node_path10.join)(options.startDir, "mwf-meta.cjs"),
-    (0, import_node_path10.join)(options.startDir, "..", "..", "assets", "mwf-meta.cjs")
+    (0, import_node_path11.join)(options.startDir, "mwf-meta.cjs"),
+    (0, import_node_path11.join)(options.startDir, "..", "..", "assets", "mwf-meta.cjs")
   ];
   let dir = options.startDir;
   for (let i = 0; i < 10; i++) {
-    candidates.push((0, import_node_path10.join)(dir, "Ghidra", "Ghidra-Oscilloscope.exe", "tools", "mwf", "mwf-meta.cjs"));
-    const parent = (0, import_node_path10.dirname)(dir);
+    candidates.push((0, import_node_path11.join)(dir, "Ghidra", "Ghidra-Oscilloscope.exe", "tools", "mwf", "mwf-meta.cjs"));
+    const parent = (0, import_node_path11.dirname)(dir);
     if (parent === dir) break;
     dir = parent;
   }
@@ -33792,7 +33996,7 @@ var registerOscMetaTools = (server) => {
       }
     },
     async (args) => {
-      const filePath = (0, import_node_path11.resolve)(args.path);
+      const filePath = (0, import_node_path12.resolve)(args.path);
       try {
         const meta = readMwfMetaFile(filePath);
         return ok({ ...meta });
@@ -33805,6 +34009,13 @@ var registerOscMetaTools = (server) => {
 };
 
 // packages/mcp-server/src/tools/modal-route.ts
+function hostBridge(hosts, sessions, session, explicitPid) {
+  if (!hosts) return void 0;
+  const open = hosts.names();
+  const known = sessions.names();
+  const name = explicitPid !== void 0 ? open.find((one) => hosts.get(one)?.pid === explicitPid) : session !== void 0 ? known.includes(session) ? void 0 : session : known.length === 0 && open.length === 1 ? open[0] : void 0;
+  return name === void 0 ? void 0 : hosts.get(name)?.bridge;
+}
 async function listSessionModals(sessions, bridge, session, explicitPid) {
   const pid = sessions.resolveOscPid(session, explicitPid);
   const via = sessions.hiddenModalDriver(session, pid);
@@ -33817,7 +34028,9 @@ async function actOnSessionModal(sessions, bridge, session, explicitPid, action)
   const pid = sessions.resolveOscPid(session, explicitPid);
   const via = sessions.hiddenModalDriver(session, pid);
   if (via) return via.uiModalAction(action);
-  const target = pid !== void 0 ? { pid } : {};
+  return actOnBridgeModal(bridge, pid !== void 0 ? { pid } : {}, action);
+}
+async function actOnBridgeModal(bridge, target, action) {
   switch (action.kind) {
     case "click":
       return { ...await bridge.uiModalClick({ ...action.args, ...target }) };
@@ -34440,7 +34653,7 @@ function errMsg7(e) {
 
 // packages/mcp-server/src/tools/source-maps.ts
 var path2 = __toESM(require("node:path"));
-var import_node_fs9 = require("node:fs");
+var import_node_fs10 = require("node:fs");
 var import_source_map_bridge2 = __toESM(require_src4());
 var sharedManager = null;
 function getManager() {
@@ -34496,7 +34709,7 @@ var registerSourceMapTools = (server, _drivers) => {
     },
     async (args) => {
       try {
-        const result = await resolve6(args);
+        const result = await resolve7(args);
         return ok(result);
       } catch (e) {
         return fail(`debug_resolve_source failed: ${errMsg8(e)}`);
@@ -34504,7 +34717,7 @@ var registerSourceMapTools = (server, _drivers) => {
     }
   );
 };
-async function resolve6(args) {
+async function resolve7(args) {
   const mgr = getManager();
   const file = path2.resolve(args.file);
   const col = args.column ?? 1;
@@ -34542,7 +34755,7 @@ async function resolve6(args) {
   const input = { file, line: args.line, column: col };
   if (direction === "original->generated") {
     const ajsCandidate = args.generatedHint ? path2.resolve(args.generatedHint) : guessSibling(file, ".ajs");
-    if (!(0, import_node_fs9.existsSync)(ajsCandidate)) {
+    if (!(0, import_node_fs10.existsSync)(ajsCandidate)) {
       return pruneUndefined({
         direction: "no-map",
         input,
@@ -34571,7 +34784,7 @@ async function resolve6(args) {
       resolved: { file: pos.generatedPath, line: pos.line, column: pos.column }
     });
   }
-  if (!(0, import_node_fs9.existsSync)(file)) {
+  if (!(0, import_node_fs10.existsSync)(file)) {
     return pruneUndefined({
       direction: "no-map",
       input,
@@ -34727,7 +34940,7 @@ function errMsg9(e) {
 }
 
 // packages/mcp-server/src/tools/ui-modal.ts
-var import_node_fs10 = require("node:fs");
+var import_node_fs11 = require("node:fs");
 
 // packages/mcp-server/src/graph-data.ts
 var DATA_LINE = /^-?\d+\.\d+,/;
@@ -34834,10 +35047,14 @@ function modalListResult(result) {
 var pidInput = external_exports.number().int().positive().optional().describe(
   'Oscilloscope.exe process id to act on. Default: the process of the named `session`, else of the "default" session (or the only one that has a window); with no session, ui_modal_list uses the topmost Oscilloscope window and the other tools the process that owns hwnd. With several sessions open and neither `session` nor `pid` given, the call is refused as ambiguous.'
 );
-var registerUIModalTools = (server, { bridge, sessions }) => {
+var registerUIModalTools = (server, { bridge, sessions, hosts }) => {
   const resolvePid = (a) => {
     const pid = sessions.resolveOscPid(a.session, a.pid);
     return pid !== void 0 ? { pid } : {};
+  };
+  const act = (a, action) => {
+    const host = hostBridge(hosts, sessions, a.session, a.pid);
+    return host ? actOnBridgeModal(host, {}, action) : actOnSessionModal(sessions, bridge, a.session, a.pid, action);
   };
   server.registerTool(
     "ui_modal_list",
@@ -34856,7 +35073,8 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
     },
     async (args) => {
       try {
-        const result = await listSessionModals(sessions, bridge, args.session, args.pid);
+        const host = hostBridge(hosts, sessions, args.session, args.pid);
+        const result = host ? await host.uiModalList({}) : await listSessionModals(sessions, bridge, args.session, args.pid);
         return ok(modalListResult(result));
       } catch (e) {
         return fail(`ui_modal_list failed: ${errMsg10(e)}`);
@@ -34887,7 +35105,7 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
     },
     async (args) => {
       try {
-        return ok(await actOnSessionModal(sessions, bridge, args.session, args.pid, {
+        return ok(await act(args, {
           kind: "click",
           args: { hwnd: args.hwnd, controlId: args.controlId }
         }));
@@ -34922,7 +35140,7 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
     },
     async (args) => {
       try {
-        return ok(await actOnSessionModal(sessions, bridge, args.session, args.pid, {
+        return ok(await act(args, {
           kind: "fill",
           args: { hwnd: args.hwnd, controlId: args.controlId, text: args.text }
         }));
@@ -35156,7 +35374,7 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
     },
     async (args) => {
       try {
-        return ok(await actOnSessionModal(sessions, bridge, args.session, args.pid, {
+        return ok(await act(args, {
           kind: "dismiss",
           args: { hwnd: args.hwnd, mode: args.mode }
         }));
@@ -35353,14 +35571,14 @@ var registerUIModalTools = (server, { bridge, sessions }) => {
         if (path3 === "") {
           return fail("ui_graph_data did not return a coordinate file");
         }
-        const bytes = (0, import_node_fs10.readFileSync)(path3);
+        const bytes = (0, import_node_fs11.readFileSync)(path3);
         let data;
         try {
           data = parseGraphDataBytes(bytes);
         } catch (e) {
           return fail(`ui_graph_data could not parse ${path3}: ${errMsg10(e)}`);
         }
-        (0, import_node_fs10.unlinkSync)(path3);
+        (0, import_node_fs11.unlinkSync)(path3);
         return ok({
           title,
           axis: data.axis,
@@ -35527,7 +35745,7 @@ async function main() {
   if (beat) {
     await Promise.race([
       beat.captureRoots(server.server),
-      new Promise((resolve7) => setTimeout(resolve7, 2e3))
+      new Promise((resolve8) => setTimeout(resolve8, 2e3))
     ]);
   }
   if (!shuttingDown) {

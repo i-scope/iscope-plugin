@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "iscope",
-  "version": "0.2.32",
+  "version": "0.2.33",
   "description": "Write, run and debug Autoscope .ajs analyzer scripts in USB Oscilloscope on Windows, and read .mwf recordings.",
   "homepage": "https://i-scope.gitlab.io/docs/",
   "repository": "https://github.com/i-scope/iscope-plugin",
